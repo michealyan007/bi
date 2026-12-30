@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0A4AB0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="数字巴州">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<title>数字巴州 · 经济运行监测</title>
+<style>
+/* ================= 基础 ================= */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  color:#1B2434;
+  background:radial-gradient(circle at 50% 0%,#123a72 0%,#081528 55%,#050c18 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  -webkit-font-smoothing:antialiased;
+  -webkit-touch-callout:none;
+}
+:root{
+  --blue:#1467D8;
+  --blue-deep:#0A4AB0;
+  --blue-dark:#08337F;
+  --blue-light:#EAF2FE;
+  --blue-mid:#5AA6F5;
+  --bg:#F1F4FA;
+  --text:#1B2434;
+  --text2:#5C6779;
+  --text3:#9AA5B6;
+  --line:#EEF1F6;
+  --up:#E0483C;
+  --down:#12A67A;
+  --safe-top:0px;
+  --safe-bottom:0px;
+  --head-top:44px;
+}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
+
+/* ================= 手机外壳 ================= */
+.phone{
+  position:relative;width:375px;height:812px;background:var(--bg);
+  border-radius:38px;overflow:hidden;
+  box-shadow:0 26px 80px rgba(0,0,0,.6),0 0 0 10px #111b2c,0 0 0 11px #2a364f;
+}
+.phone::after{
+  content:'';position:absolute;top:9px;left:50%;transform:translateX(-50%);
+  width:98px;height:26px;background:#0a0f18;border-radius:14px;z-index:70;
+}
+.statusbar{
+  position:absolute;top:0;left:0;right:0;height:44px;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;color:#fff;font-size:13px;font-weight:600;letter-spacing:.3px;
+  background:#0A4AB0;pointer-events:none;
+}
+.sb-icons{display:flex;align-items:center;gap:5px;}
+.sb-icons svg{display:block;}
+.viewport{
+  position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  padding-bottom:calc(66px + var(--safe-bottom));scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+}
+.viewport::-webkit-scrollbar{width:0;height:0;}
+
+/* ================= 页面 ================= */
+.page{display:none;}
+.page.active{display:block;animation:pageIn .28s ease both;}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+/* ================= 头部 ================= */
+.page-head{
+  position:sticky;top:0;z-index:20;
+  padding-top:var(--head-top);color:#fff;
+  background:linear-gradient(180deg,#0A4AB0 0%,#1467D8 100%);
+}
+.home-head{
+  padding-bottom:18px;overflow:hidden;
+  background:linear-gradient(158deg,#08379A 0%,#0B4CB8 40%,#1467D8 76%,#2E86F0 100%);
+}
+.home-head::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);
+  background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 8%,transparent 92%);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 8%,transparent 92%);
+}
+.home-head::after{
+  content:'';position:absolute;width:230px;height:230px;right:-92px;top:-72px;border-radius:50%;
+  background:radial-gradient(circle,rgba(96,170,250,.55),rgba(96,170,250,0) 70%);
+  animation:orbFloat 9s ease-in-out infinite alternate;pointer-events:none;
+}
+@keyframes orbFloat{from{transform:translate(0,0) scale(1);}to{transform:translate(-22px,16px) scale(1.1);}}
+.hh-row,.hh-period{position:relative;z-index:2;}
+.hh-row{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 0;}
+.hh-brand{display:flex;align-items:center;gap:10px;}
+.hh-logo{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.1));
+  border:1px solid rgba(255,255,255,.28);font-size:17px;font-weight:700;letter-spacing:1px;
+  box-shadow:0 0 18px rgba(96,170,250,.6),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.hh-txt h1{font-size:19px;font-weight:700;letter-spacing:1px;line-height:1.2;}
+.hh-txt p{font-size:10.5px;opacity:.78;margin-top:3px;letter-spacing:.2px;}
+.hh-icon{
+  width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;
+}
+.hh-period{
+  display:inline-flex;align-items:center;gap:7px;margin:14px 16px 0;
+  padding:6px 12px;border-radius:20px;font-size:12px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.pulse{width:6px;height:6px;border-radius:50%;background:#6EE7A8;box-shadow:0 0 0 3px rgba(110,231,168,.25);}
+.caret{opacity:.8;}
+
+.sub-head{padding-bottom:0;}
+.sub-nav{height:50px;display:flex;align-items:center;padding:0 8px;}
+.back{
+  width:38px;height:38px;border:0;background:transparent;color:#fff;
+  display:grid;place-items:center;border-radius:50%;
+}
+.back:active{background:rgba(255,255,255,.14);}
+.sub-title{flex:1;text-align:center;font-size:16px;font-weight:600;letter-spacing:.5px;}
+.sub-icon{
+  width:38px;height:38px;border:0;background:transparent;color:#fff;
+  display:grid;place-items:center;border-radius:50%;
+}
+.sub-sub{
+  padding:0 16px 10px;font-size:11px;opacity:.72;margin-top:-4px;
+}
+.sub-head .sub-nav + .sub-sub{margin-top:-6px;}
+
+/* ================= 内容容器 ================= */
+.page-body{padding:0 14px 26px;position:relative;z-index:2;}
+.home-body{margin-top:12px;padding-bottom:96px;}
+.sec-gap{height:12px;}
+
+/* ================= 卡片 ================= */
+.card{
+  background:#fff;border-radius:16px;padding:15px 14px;margin-bottom:18px;
+  box-shadow:0 3px 14px rgba(16,42,88,.06);
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.card-head h3{font-size:14px;font-weight:600;letter-spacing:.3px;position:relative;padding-left:10px;}
+.card-head h3::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3px;height:13px;border-radius:2px;background:linear-gradient(180deg,#2E86F0,#0A4AB0);
+}
+.card-head .cat{font-size:10.5px;color:var(--text3);}
+
+/* ================= 卡片徽标标题（二级页面板块） ================= */
+.panel-head{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:-26px 0 6px;
+}
+.panel-head .ph-line{
+  width:30px;height:14px;flex:none;
+  background:repeating-linear-gradient(112deg,#A9CBF8 0 3px,transparent 3px 9px);
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.1),#000);
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.1),#000);
+}
+.panel-head .ph-line.right{
+  -webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.1),#000);
+  mask-image:linear-gradient(270deg,rgba(0,0,0,.1),#000);
+}
+.ph-wrap{display:inline-flex;filter:drop-shadow(0 4px 9px rgba(20,103,216,.3));}
+.ph-badge{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  padding:7px 30px 8px;
+  font-size:14px;font-weight:700;letter-spacing:1px;color:#fff;line-height:1.2;white-space:nowrap;
+  background:linear-gradient(180deg,#4C9AF8 0%,#2277E0 46%,#0E50B4 100%);
+  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);
+  text-shadow:0 1px 2px rgba(6,40,104,.45);
+}
+.ph-badge::before{
+  content:'';position:absolute;left:16px;right:16px;top:0;height:1.5px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.78),transparent);
+}
+.ph-sub{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin:8px 0 14px;
+}
+.ph-sub span{font-size:13px;font-weight:700;color:#1467D8;letter-spacing:.5px;}
+.ph-dots{
+  width:34px;height:10px;flex:none;display:inline-block;
+  background-image:radial-gradient(circle,#B6D0F5 1.6px,transparent 1.7px);
+  background-size:8px 5px;background-repeat:repeat;
+}
+
+/* ================= Hero ================= */
+.hero{
+  background:linear-gradient(135deg,#0B3F9E 0%,#1261D2 45%,#2E86F0 100%);
+  border-radius:18px;padding:16px;color:#fff;margin-bottom:12px;
+  position:relative;overflow:hidden;
+  box-shadow:0 12px 28px rgba(11,62,153,.34),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.hero::before{
+  content:'';position:absolute;top:-60%;left:-75%;width:55%;height:220%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);
+  transform:rotate(16deg);animation:sheen 5s ease-in-out infinite;pointer-events:none;
+}
+@keyframes sheen{0%{left:-75%;}55%,100%{left:135%;}}
+.hero::after{
+  content:'';position:absolute;right:-42px;top:-48px;width:170px;height:170px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.26),transparent 65%);
+  animation:orbFloat 7s ease-in-out infinite alternate;
+}
+.hero-spark svg{filter:drop-shadow(0 0 7px rgba(150,210,255,.85));}
+.live-dot{
+  display:inline-block;width:5px;height:5px;border-radius:50%;background:#7CFFB2;
+  margin-right:5px;vertical-align:1px;animation:livePulse 1.6s infinite;
+}
+@keyframes livePulse{
+  0%{box-shadow:0 0 0 0 rgba(124,255,178,.55);}
+  70%{box-shadow:0 0 0 6px rgba(124,255,178,0);}
+  100%{box-shadow:0 0 0 0 rgba(124,255,178,0);}
+}
+.hero-head{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;}
+.hero-label{font-size:12.5px;opacity:.92;letter-spacing:.4px;}
+.hero-badge{
+  font-size:10px;padding:2px 8px;border-radius:10px;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.22);
+}
+.hero-body{display:flex;align-items:flex-end;justify-content:space-between;margin-top:10px;position:relative;z-index:2;}
+.hero-value{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.5px;display:flex;align-items:baseline;}
+.hero-value .unit{font-size:12px;font-weight:400;opacity:.85;margin-left:5px;}
+.hero-num{
+  background:linear-gradient(180deg,#FFFFFF 18%,#A9D6FF 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 12px rgba(130,195,255,.5));
+}
+.hero-chg{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;}
+.hero-chg .up{color:#FFD7D2;font-weight:700;}
+.hero-chg .vs{opacity:.8;}
+.hero-foot{
+  display:flex;margin-top:14px;padding-top:12px;position:relative;z-index:2;
+  border-top:1px solid rgba(255,255,255,.18);
+}
+.hf-item{flex:1;text-align:center;}
+.hf-item span{display:block;font-size:10px;opacity:.72;}
+.hf-item b{display:block;font-size:13px;font-weight:600;margin-top:3px;}
+
+/* ================= 指标网格 ================= */
+.grid-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px;}
+.metric{
+  background:linear-gradient(165deg,#FFFFFF 0%,#F6FAFF 100%);
+  border:1px solid #E7F0FC;border-radius:14px;padding:10px 10px 11px;
+  box-shadow:0 4px 14px rgba(16,42,88,.06),inset 0 1px 0 #fff;
+  display:flex;flex-direction:column;gap:6px;
+  position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s;
+}
+.metric:active{transform:scale(.97);box-shadow:0 2px 8px rgba(16,42,88,.08);}
+.metric::before{
+  content:'';position:absolute;right:-18px;top:-18px;width:60px;height:60px;border-radius:50%;
+  background:radial-gradient(circle,rgba(79,160,245,.18),transparent 70%);pointer-events:none;
+}
+.m-icon{
+  width:24px;height:24px;border-radius:8px;flex:none;display:grid;place-items:center;color:#fff;
+  position:relative;z-index:1;
+  box-shadow:0 4px 10px rgba(20,103,216,.22),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.m-name{font-size:10.5px;color:var(--text2);line-height:1.35;height:28px;overflow:hidden;position:relative;z-index:1;}
+.m-val{font-size:18px;font-weight:700;letter-spacing:-.4px;line-height:1;position:relative;z-index:1;}
+.m-val .mv{
+  background:linear-gradient(180deg,#1B2434 10%,#2A63BE 135%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.m-val .u{font-size:9.5px;font-weight:500;color:var(--text2);margin-left:2px;-webkit-text-fill-color:var(--text2);}
+.m-foot{font-size:10px;color:var(--text3);display:flex;align-items:center;gap:4px;position:relative;z-index:1;}
+.m-badge{
+  display:inline-flex;align-items:center;gap:1px;padding:2px 5px;border-radius:6px;
+  font-size:9.5px;font-weight:700;line-height:1.1;white-space:nowrap;
+}
+.m-badge.up{background:rgba(224,72,60,.1);color:#D9443D;}
+.m-badge.down{background:rgba(18,166,122,.12);color:#0F9C72;}
+.m-badge.flat{background:#F0F3F8;color:var(--text3);}
+.m-tip{font-size:9.5px;color:var(--text3);white-space:nowrap;}
+
+/* 首页入场动效 */
+#page-home.active .hero{animation:rise .6s cubic-bezier(.16,.84,.3,1) both;}
+#page-home.active .metric{animation:rise .5s cubic-bezier(.16,.84,.3,1) both;}
+#page-home.active .metric:nth-child(1){animation-delay:.04s;}
+#page-home.active .metric:nth-child(2){animation-delay:.08s;}
+#page-home.active .metric:nth-child(3){animation-delay:.12s;}
+#page-home.active .metric:nth-child(4){animation-delay:.16s;}
+#page-home.active .metric:nth-child(5){animation-delay:.2s;}
+#page-home.active .metric:nth-child(6){animation-delay:.24s;}
+#page-home.active .metric:nth-child(7){animation-delay:.28s;}
+#page-home.active .metric:nth-child(8){animation-delay:.32s;}
+#page-home.active .metric:nth-child(9){animation-delay:.36s;}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97);}to{opacity:1;transform:none;}}
+
+/* 指标滚动播报 */
+.ticker{
+  position:relative;overflow:hidden;display:flex;align-items:center;
+  height:34px;margin-bottom:12px;border-radius:12px;
+  background:linear-gradient(90deg,#FFFFFF,#F4F9FF);
+  border:1px solid #DFEBFB;
+  box-shadow:0 3px 14px rgba(16,42,88,.06);
+}
+.ticker::before,.ticker::after{
+  content:'';position:absolute;top:0;bottom:0;width:24px;z-index:2;pointer-events:none;
+}
+.ticker::before{left:0;background:linear-gradient(90deg,#fff,rgba(255,255,255,0));}
+.ticker::after{right:0;background:linear-gradient(270deg,#fff,rgba(244,249,255,0));}
+.ticker-track{display:flex;width:max-content;animation:tickMove 30s linear infinite;}
+.ticker-track span{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text2);white-space:nowrap;padding:0 11px;}
+.ticker-track b{color:var(--text);font-weight:700;}
+.ticker-track i{font-style:normal;font-weight:600;}
+.ticker-track em{font-style:normal;color:#4E9BF0;font-size:8px;margin-right:1px;}
+@keyframes tickMove{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+.up{color:var(--up);}
+.down{color:var(--down);}
+.flat{color:var(--text3);}
+.chg{font-weight:600;}
+
+/* ================= 通用小部件 ================= */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{
+  flex:none;font-size:11.5px;padding:6px 13px;border-radius:16px;
+  background:#fff;color:var(--text2);border:1px solid var(--line);
+  transition:.18s;
+}
+.chip.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 10px rgba(20,103,216,.28);}
+
+.seg{
+  display:flex;background:#fff;border-radius:12px;padding:4px;margin-bottom:12px;
+  box-shadow:0 3px 14px rgba(16,42,88,.06);
+}
+.seg-item{
+  flex:1;text-align:center;font-size:12.5px;padding:8px 0;border-radius:9px;
+  color:var(--text2);font-weight:500;transition:.2s;
+}
+.seg-item.active{background:linear-gradient(135deg,#1467D8,#2E86F0);color:#fff;font-weight:600;box-shadow:0 4px 10px rgba(20,103,216,.25);}
+.seg-panel{display:none;}
+.seg-panel.active{display:block;animation:pageIn .22s ease both;}
+
+.rank-item{display:flex;align-items:center;gap:9px;margin-bottom:12px;}
+.rank-item:last-child{margin-bottom:0;}
+.rank-no{
+  width:19px;height:19px;border-radius:6px;background:#F0F3F8;color:var(--text3);
+  font-size:10.5px;font-weight:700;display:grid;place-items:center;flex:none;
+}
+.rank-no.top{background:linear-gradient(135deg,#FFB020,#F5871F);color:#fff;}
+.rank-main{flex:1;min-width:0;}
+.rank-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:5px;}
+.rank-name{font-size:12px;color:var(--text);}
+.rank-val{font-size:12px;font-weight:700;color:var(--text);}
+.rank-val em{font-size:9.5px;font-weight:400;color:var(--text3);margin-left:2px;}
+.rank-bar{height:5px;background:#F0F3F8;border-radius:3px;overflow:hidden;}
+.rank-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#5AA6F5,#1467D8);transition:width .6s cubic-bezier(.2,.8,.2,1);}
+
+.kv-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid var(--line);
+}
+.kv-row:last-child{border-bottom:0;padding-bottom:0;}
+.kv-name{font-size:12.5px;color:var(--text);}
+.kv-name em{display:block;font-size:10px;color:var(--text3);margin-top:2px;font-style:normal;}
+.kv-right{text-align:right;}
+.kv-val{font-size:13.5px;font-weight:700;}
+.kv-val em{font-size:9.5px;font-weight:400;color:var(--text3);margin-left:2px;font-style:normal;}
+.kv-chg{font-size:10.5px;margin-top:3px;}
+
+.ind-row{padding:11px 0;border-bottom:1px solid var(--line);}
+.ind-row:last-child{border-bottom:0;padding-bottom:0;}
+.ir-top{display:flex;align-items:baseline;gap:8px;}
+.ir-name{font-size:12.5px;color:var(--text);flex:1;}
+.ir-val{font-size:12.5px;font-weight:700;}
+.ir-val span{font-size:9.5px;font-weight:400;color:var(--text3);margin-left:2px;}
+.ir-sub{font-size:10px;color:var(--text3);margin-top:6px;line-height:1.5;}
+.ir-bar{height:4px;background:#F0F3F8;border-radius:2px;overflow:hidden;margin-top:7px;}
+.ir-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#7BB8F8,#1467D8);}
+
+/* 环形图 */
+.donut-wrap{display:flex;align-items:center;gap:16px;padding:6px 0 4px;}
+.donut{position:relative;flex:none;border-radius:50%;display:grid;place-items:center;}
+.donut-hole{
+  width:72%;height:72%;background:#fff;border-radius:50%;
+  display:grid;place-items:center;text-align:center;box-shadow:inset 0 0 12px rgba(16,42,88,.06);
+}
+.donut-num{font-size:14px;font-weight:700;line-height:1;}
+.donut-unit{font-size:9px;color:var(--text3);margin-top:3px;}
+.legend{flex:1;display:flex;flex-direction:column;gap:9px;}
+.lg-item{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text2);}
+.lg-dot{width:8px;height:8px;border-radius:2.5px;flex:none;}
+.lg-item b{margin-left:auto;font-size:12px;color:var(--text);font-weight:700;}
+
+/* 专题列表 */
+.topic-card{
+  display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;
+  padding:14px;margin-bottom:11px;box-shadow:0 3px 14px rgba(16,42,88,.06);
+  transition:transform .15s;
+}
+.topic-card:active{transform:scale(.985);}
+.tc-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;}
+.tc-main{flex:1;min-width:0;}
+.tc-title{font-size:14px;font-weight:600;letter-spacing:.3px;}
+.tc-desc{font-size:10.5px;color:var(--text3);margin-top:4px;}
+.tc-right{text-align:right;flex:none;}
+.tc-val{font-size:15px;font-weight:700;}
+.tc-val span{font-size:9.5px;font-weight:400;color:var(--text3);margin-left:2px;}
+.tc-chg{font-size:10.5px;font-weight:600;margin-top:3px;}
+
+/* 底部 tabbar */
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:40;
+  height:calc(58px + var(--safe-bottom));padding-bottom:var(--safe-bottom);
+  background:rgba(255,255,255,.97);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  display:flex;align-items:center;
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;color:var(--text3);font-size:10px;height:100%;transition:.2s;
+}
+.tab svg{display:block;}
+.tab.active{color:var(--blue);font-weight:600;}
+.tab.active svg{transform:translateY(-1px);}
+
+/* ================= 首页 · 智能问数悬浮按钮 ================= */
+.ai-fab{
+  position:absolute;right:16px;bottom:calc(76px + var(--safe-bottom));z-index:45;
+  width:54px;height:54px;border:0;border-radius:50%;
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:#fff;font-family:inherit;font-size:9px;font-weight:600;letter-spacing:.5px;
+  background:linear-gradient(135deg,#1467D8 0%,#2E86F0 55%,#4FA0F5 100%);
+  box-shadow:0 8px 22px rgba(20,103,216,.42),inset 0 1px 0 rgba(255,255,255,.38);
+  transition:transform .15s;
+}
+.ai-fab.show{display:flex;animation:fabIn .34s cubic-bezier(.2,1.2,.4,1) both;}
+.ai-fab:active{transform:scale(.93);}
+.ai-fab::after{
+  content:'';position:absolute;inset:0;border-radius:50%;
+  border:2px solid rgba(79,160,245,.55);animation:fabPulse 2.2s ease-out infinite;
+  pointer-events:none;
+}
+@keyframes fabPulse{0%{transform:scale(1);opacity:.75;}70%{transform:scale(1.45);opacity:0;}100%{transform:scale(1.45);opacity:0;}}
+@keyframes fabIn{from{transform:scale(.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+/* ================= 智能问数 · 对话页 ================= */
+#page-chat{position:absolute;inset:0;flex-direction:column;background:var(--bg);}
+#page-chat.active{display:flex;animation:none;}
+.chat-head{flex:none;}
+.chat-msgs{
+  flex:1;overflow-y:auto;padding:14px 14px 10px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.chat-msgs::-webkit-scrollbar{width:0;}
+.msg{display:flex;align-items:flex-start;gap:8px;max-width:88%;}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.msg-av{
+  width:28px;height:28px;border-radius:9px;flex:none;
+  display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,#1467D8,#4FA0F5);
+}
+.msg.user .msg-av{background:#CBD9EC;color:#4A5C78;}
+.bubble{
+  padding:10px 12px;border-radius:4px 14px 14px 14px;
+  background:#fff;box-shadow:0 2px 10px rgba(16,42,88,.06);
+  font-size:12.5px;line-height:1.7;color:var(--text);
+  min-width:0;
+}
+.msg.user .bubble{
+  border-radius:14px 4px 14px 14px;
+  background:linear-gradient(135deg,#1467D8,#2E86F0);color:#fff;
+  box-shadow:0 4px 12px rgba(20,103,216,.25);
+}
+.ans-text b{font-weight:700;}
+.ans-text b.up{color:var(--up);}
+.ans-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.ans-card{background:#F5F8FE;border-radius:10px;padding:9px 10px;}
+.ac-label{font-size:10px;color:var(--text2);line-height:1.4;}
+.ac-val{font-size:15px;font-weight:700;margin-top:4px;letter-spacing:-.3px;}
+.ac-val em{font-size:9.5px;font-weight:400;color:var(--text2);font-style:normal;margin-left:2px;}
+.ac-chg{font-size:10px;font-weight:600;margin-top:3px;}
+.ans-list{margin-top:10px;padding-top:4px;}
+.ans-list .rank-name{font-size:11.5px;}
+.ans-list .rank-val{font-size:11.5px;}
+.ans-link{
+  display:inline-flex;align-items:center;gap:3px;margin-top:10px;
+  border:0;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--blue);
+  background:#EAF2FE;padding:6px 12px;border-radius:14px;
+}
+.qa-chips{display:flex;flex-direction:column;gap:7px;margin-top:10px;}
+.qa-chips button{
+  text-align:left;font-family:inherit;font-size:11.5px;line-height:1.4;
+  padding:8px 11px;border-radius:10px;color:#2b5aa8;
+  background:#F5F8FE;border:1px solid #E6EEFA;
+}
+.qa-chips button:active{background:#E6F0FD;}
+.typing{display:inline-flex;align-items:center;gap:4px;height:18px;}
+.typing i{width:5px;height:5px;border-radius:50%;background:#9AA5B6;animation:blink 1s infinite;}
+.typing i:nth-child(2){animation-delay:.15s;}
+.typing i:nth-child(3){animation-delay:.3s;}
+@keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0);}30%{opacity:1;transform:translateY(-3px);}}
+
+.chat-bar{
+  flex:none;display:flex;align-items:center;gap:8px;
+  padding:10px 12px calc(12px + var(--safe-bottom));background:#fff;border-top:1px solid var(--line);
+}
+.chat-bar input{
+  flex:1;height:38px;border-radius:19px;border:1px solid #E3E9F2;background:#F5F8FD;
+  padding:0 14px;font-size:12.5px;color:var(--text);outline:none;font-family:inherit;
+}
+.chat-bar input:focus{border-color:#9CC0F5;background:#fff;}
+.chat-bar input::placeholder{color:var(--text3);}
+.chat-bar button{
+  flex:none;height:38px;padding:0 16px;border-radius:19px;border:0;
+  font-family:inherit;font-size:12.5px;font-weight:600;color:#fff;
+  background:linear-gradient(135deg,#1467D8,#2E86F0);
+  box-shadow:0 4px 12px rgba(20,103,216,.28);
+}
+.chat-bar button:active{opacity:.86;}
+
+/* toast */
+#toast{
+  position:absolute;left:50%;bottom:96px;transform:translate(-50%,8px);
+  background:rgba(20,32,56,.92);color:#fff;font-size:12px;
+  padding:9px 16px;border-radius:20px;opacity:0;transition:.25s;z-index:99;pointer-events:none;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translate(-50%,0);}
+
+/* 提示条 */
+.notice{
+  display:flex;align-items:center;gap:8px;background:var(--blue-light);
+  border-radius:12px;padding:10px 12px;font-size:11px;color:#2b5aa8;margin-bottom:12px;
+}
+.notice svg{flex:none;}
+
+/* 我的页 */
+.profile{
+  background:linear-gradient(135deg,#0F52BE,#2E86F0);border-radius:18px;padding:16px;
+  color:#fff;display:flex;align-items:center;gap:12px;margin-bottom:12px;
+  box-shadow:0 10px 24px rgba(14,78,180,.28);
+}
+.avatar{
+  width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.22);
+  display:grid;place-items:center;font-size:18px;font-weight:700;flex:none;
+  border:1.5px solid rgba(255,255,255,.35);
+}
+.pf-name{font-size:16px;font-weight:600;}
+.pf-role{font-size:11px;opacity:.8;margin-top:4px;}
+
+/* 桌面提示 */
+.desktop-tip{
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+  font-size:11.5px;color:rgba(255,255,255,.4);letter-spacing:.5px;pointer-events:none;
+}
+/* ================= 移动端适配：手机直接打开即全屏预览 ================= */
+@media (max-width:520px){
+  :root{
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+    --head-top:calc(var(--safe-top) + 10px);
+  }
+  html,body{height:100%;}
+  body{
+    padding:0;background:var(--bg);
+    height:100vh;height:100dvh;
+    overflow:hidden;overscroll-behavior:none;
+  }
+  .phone{
+    width:100vw;height:100vh;height:100dvh;
+    border-radius:0;box-shadow:none;
+  }
+  .phone::after{display:none;}
+  .statusbar{display:none;}
+  .desktop-tip{display:none;}
+  .chat-bar input{font-size:16px;}
+  .chat-bar button{font-size:14px;}
+}
+@media (max-width:520px) and (orientation:landscape){
+  body{overflow:auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="statusbar">
+    <span class="num">9:41</span>
+    <span class="sb-icons">
+      <svg viewBox="0 0 18 12" width="16" height="11"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="4.5" y="6" width="3" height="6" rx="1" fill="#fff"/><rect x="9" y="3.5" width="3" height="8.5" rx="1" fill="#fff"/><rect x="13.5" y="1" width="3" height="11" rx="1" fill="#fff" opacity=".5"/></svg>
+      <svg viewBox="0 0 16 12" width="14" height="11"><path d="M8 10.6l2-2.2a2.8 2.8 0 00-4 0l2 2.2z" fill="#fff"/><path d="M3.4 5.9a6.6 6.6 0 019.2 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><path d="M1.2 3.6a9.8 9.8 0 0113.6 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></svg>
+      <svg viewBox="0 0 26 12" width="24" height="11"><rect x="0" y="1" width="22" height="10" rx="3" fill="none" stroke="#fff" stroke-width="1.2" opacity=".7"/><rect x="2" y="3" width="16" height="6" rx="1.5" fill="#fff"/><rect x="23.2" y="4.2" width="1.8" height="3.6" rx="1" fill="#fff" opacity=".7"/></svg>
+    </span>
+  </div>
+
+  <div class="viewport" id="viewport"></div>
+
+  <nav class="tabbar" id="tabbar"></nav>
+
+  <button class="ai-fab" id="ai-fab" onclick="go('chat')" aria-label="智能问数">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l1.9 4.9L19 9.8l-5.1 1.9L12 16.6l-1.9-4.9L5 9.8l5.1-1.9L12 3z"/>
+      <path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/>
+    </svg>
+    <span>问数</span>
+  </button>
+</div>
+
+<div class="desktop-tip">数字巴州 · 移动端小程序原型</div>
+
+<script>
+/* ============================================================
+ * 数据（演示数据，单位：亿元 / % / 万元 等）
+ * ============================================================ */
+const D = {
+  period: "2024年1-9月",
+  city: "巴音郭楞蒙古自治州",
+
+  /* 一、宏观经济总览 */
+  overview: {
+    gdp: 1186.4, gdpChg: 6.8,
+    spark: [6.1, 6.3, 6.2, 6.5, 6.6, 6.8],
+    foot: [
+      { k: "目标完成率", v: "82.4%" },
+      { k: "较上期", v: "+0.3pct" },
+      { k: "高于全疆", v: "+1.2pct" }
+    ],
+    metrics: [
+      { name: "规模以上工业增加值", icon: "industry", type: "rate", value: 9.2, chg: 9.2, chgText: "同比", foot: "较上期 +0.3pct", href: "industry" },
+      { name: "固定资产投资", icon: "invest", type: "rate", value: 7.5, chg: 7.5, chgText: "同比", foot: "较上期 -0.2pct", href: "invest" },
+      { name: "社会消费品零售总额", icon: "consume", type: "value", value: 268.6, unit: "亿元", chg: 5.1, foot: "同比", href: "consume" },
+      { name: "进出口总额", icon: "trade", type: "value", value: 96.3, unit: "亿元", chg: 12.4, foot: "同比", href: "trade" },
+      { name: "城镇居民人均可支配收入", icon: "city", type: "value", value: 32860, unit: "元", chg: 5.6, foot: "同比", href: "" },
+      { name: "农村居民人均可支配收入", icon: "rural", type: "value", value: 13542, unit: "元", chg: 8.2, foot: "同比", href: "" },
+      { name: "居民消费价格指数", icon: "cpi", type: "value", value: 101.4, unit: "", chg: 1.4, foot: "累计涨幅", href: "" },
+      { name: "一般公共预算收入", icon: "rev", type: "value", value: 98.6, unit: "亿元", chg: 6.3, foot: "同比", href: "" },
+      { name: "一般公共预算支出", icon: "exp", type: "value", value: 286.4, unit: "亿元", chg: 4.9, foot: "同比", href: "" }
+    ]
+  },
+
+  /* 二、地区生产总值 */
+  gdp: {
+    total: 1186.4, chg: 6.8,
+    quarterLabels: ["2023Q1", "2023Q2", "2023Q3", "2024Q1", "2024Q2", "2024Q3"],
+    quarterValues: [5.1, 5.4, 5.6, 6.2, 6.5, 6.8],
+    industries: [
+      { name: "第一产业", value: 138.2, chg: 5.4, share: 11.6, contrib: 6.1, pull: 0.5, color: "#5AA6F5" },
+      { name: "第二产业", value: 566.8, chg: 8.1, share: 47.8, contrib: 44.3, pull: 3.7, color: "#1467D8" },
+      { name: "第三产业", value: 481.4, chg: 6.0, share: 40.6, contrib: 27.4, pull: 2.6, color: "#0C3E96" }
+    ],
+    sectors: [
+      { name: "农林牧渔业", value: 150.2, chg: 5.5, share: 12.7, contrib: 6.8, pull: 0.7 },
+      { name: "工业", value: 452.6, chg: 8.4, share: 38.1, contrib: 37.2, pull: 3.5 },
+      { name: "建筑业", value: 118.4, chg: 6.9, share: 10.0, contrib: 7.4, pull: 0.6 },
+      { name: "批发和零售业", value: 96.8, chg: 7.2, share: 8.2, contrib: 5.9, pull: 0.6 },
+      { name: "交通运输仓储邮政业", value: 62.4, chg: 5.8, share: 5.3, contrib: 3.4, pull: 0.3 },
+      { name: "住宿和餐饮业", value: 24.6, chg: 9.1, share: 2.1, contrib: 1.8, pull: 0.2 },
+      { name: "金融业", value: 68.2, chg: 4.6, share: 5.7, contrib: 2.6, pull: 0.2 },
+      { name: "房地产业", value: 52.8, chg: -1.2, share: 4.5, contrib: -0.6, pull: -0.1 },
+      { name: "其他服务业", value: 160.4, chg: 5.6, share: 13.5, contrib: 7.3, pull: 0.7 }
+    ],
+    regions: [
+      { name: "库尔勒市", value: 542.3, chg: 6.9 },
+      { name: "库尔勒经济技术开发区", value: 100.0, chg: 9.1 },
+      { name: "轮台县", value: 96.2, chg: 7.4 },
+      { name: "尉犁县", value: 82.5, chg: 6.1 },
+      { name: "和静县", value: 76.3, chg: 6.0 },
+      { name: "若羌县", value: 74.8, chg: 8.3 },
+      { name: "焉耆县", value: 68.4, chg: 6.4 },
+      { name: "且末县", value: 62.1, chg: 5.7 },
+      { name: "和硕县", value: 45.6, chg: 5.2 },
+      { name: "博湖县", value: 38.2, chg: 4.8 }
+    ]
+  },
+
+  /* 三、农业发展 */
+  agri: {
+    output: [
+      { name: "全州粮食产量", value: 128.6, unit: "万吨", chg: 3.2 },
+      { name: "全州小麦产量", value: 62.4, unit: "万吨", chg: 2.8 },
+      { name: "全州稻谷产量", value: 8.6, unit: "万吨", chg: 1.4 },
+      { name: "全州豆类产量", value: 3.2, unit: "万吨", chg: 4.6 },
+      { name: "全州玉米产量", value: 54.8, unit: "万吨", chg: 3.6 },
+      { name: "全州棉花产量", value: 78.4, unit: "万吨", chg: 1.8 }
+    ],
+    sowing: [
+      { name: "小麦播种面积", value: 128.5, unit: "万亩", chg: 2.1 },
+      { name: "玉米播种面积", value: 96.2, unit: "万亩", chg: 1.6 },
+      { name: "棉花播种面积", value: 512.6, unit: "万亩", chg: 0.9 },
+      { name: "油料播种面积", value: 24.8, unit: "万亩", chg: 3.2 },
+      { name: "蔬菜播种面积", value: 32.4, unit: "万亩", chg: 4.1 }
+    ],
+    livestock: [
+      { name: "生猪存栏", value: 42.6, unit: "万头", chg: 3.4 },
+      { name: "生猪出栏", value: 58.2, unit: "万头", chg: 4.2 },
+      { name: "牛存栏", value: 38.4, unit: "万头", chg: 2.1 },
+      { name: "牛出栏", value: 16.8, unit: "万头", chg: 3.6 },
+      { name: "羊存栏", value: 486.2, unit: "万只", chg: 1.4 },
+      { name: "羊出栏", value: 528.6, unit: "万只", chg: 2.8 }
+    ],
+    regions: {
+      grain: {
+        label: "粮食产量（万吨）", unit: "万吨",
+        list: [
+          { name: "库尔勒市", value: 26.4, chg: 3.2 },
+          { name: "焉耆县", value: 21.6, chg: 3.8 },
+          { name: "轮台县", value: 18.6, chg: 2.9 },
+          { name: "和静县", value: 16.2, chg: 3.1 },
+          { name: "尉犁县", value: 12.8, chg: 2.4 },
+          { name: "且末县", value: 9.4, chg: 2.6 },
+          { name: "博湖县", value: 8.8, chg: 3.5 },
+          { name: "和硕县", value: 8.6, chg: 2.2 },
+          { name: "若羌县", value: 6.2, chg: 4.1 }
+        ]
+      },
+      cotton: {
+        label: "棉花播种面积（万亩）", unit: "万亩",
+        list: [
+          { name: "尉犁县", value: 152.6, chg: 1.1 },
+          { name: "库尔勒市", value: 128.4, chg: 0.8 },
+          { name: "轮台县", value: 96.2, chg: 0.6 },
+          { name: "且末县", value: 32.4, chg: 1.4 },
+          { name: "博湖县", value: 31.0, chg: 0.9 },
+          { name: "若羌县", value: 24.8, chg: 1.6 },
+          { name: "焉耆县", value: 18.6, chg: 0.5 },
+          { name: "和静县", value: 16.2, chg: 1.2 },
+          { name: "和硕县", value: 12.4, chg: 0.7 }
+        ]
+      },
+      sheep: {
+        label: "羊出栏（万只）", unit: "万只",
+        list: [
+          { name: "库尔勒市", value: 108.4, chg: 2.6 },
+          { name: "和静县", value: 72.6, chg: 3.1 },
+          { name: "焉耆县", value: 68.2, chg: 2.8 },
+          { name: "轮台县", value: 62.8, chg: 2.4 },
+          { name: "尉犁县", value: 58.6, chg: 3.4 },
+          { name: "且末县", value: 56.8, chg: 2.2 },
+          { name: "若羌县", value: 42.4, chg: 3.6 },
+          { name: "和硕县", value: 34.8, chg: 2.1 },
+          { name: "博湖县", value: 24.0, chg: 2.9 }
+        ]
+      }
+    }
+  },
+
+  /* 四、工业发展 */
+  industry: {
+    added: { value: 9.2, chg: 9.2, month: 8.6 },
+    electricity: { value: 86.4, unit: "亿千瓦时", chg: 7.8 },
+    byCategory: [
+      { name: "采矿业", chg: 6.4, share: 32.6 },
+      { name: "制造业", chg: 10.8, share: 51.4 },
+      { name: "电力、热力、燃气及水生产和供应业", chg: 5.2, share: 16.0 }
+    ],
+    byRegister: [
+      { name: "国有控股企业", chg: 7.6 },
+      { name: "股份制企业", chg: 9.8 },
+      { name: "外商及港澳台商投资企业", chg: 6.2 },
+      { name: "私营企业", chg: 11.4 }
+    ],
+    products: [
+      { name: "原油", value: 528.6, unit: "万吨", chg: 2.4 },
+      { name: "天然气", value: 128.4, unit: "亿立方米", chg: 3.6 },
+      { name: "钾肥", value: 62.8, unit: "万吨", chg: 5.2 },
+      { name: "棉纱", value: 18.4, unit: "万吨", chg: 8.6 },
+      { name: "水泥", value: 124.6, unit: "万吨", chg: -1.8 },
+      { name: "发电量", value: 162.4, unit: "亿千瓦时", chg: 6.8 },
+      { name: "番茄制品", value: 24.6, unit: "万吨", chg: 9.4 }
+    ],
+    benefit: {
+      revenue: { value: 862.4, unit: "亿元", chg: 7.6 },
+      profit: { value: 96.8, unit: "亿元", chg: 8.4 },
+      sparkRevenue: [7.2, 7.4, 7.3, 7.5, 7.6, 7.6],
+      sparkProfit: [7.8, 8.0, 7.9, 8.1, 8.2, 8.4]
+    }
+  },
+
+  /* 五、固定资产投资 */
+  invest: {
+    total: 468.2, chg: 7.5,
+    spark: [6.8, 7.0, 7.1, 7.2, 7.4, 7.5],
+    byIndustry3: [
+      { name: "第一产业", value: 24.6, chg: 12.4, share: 5.3 },
+      { name: "第二产业", value: 268.4, chg: 8.6, share: 57.3 },
+      { name: "第三产业", value: 175.2, chg: 4.8, share: 37.4 }
+    ],
+    bySector: [
+      { name: "制造业", chg: 10.2 },
+      { name: "电力、热力、燃气及水生产和供应业", chg: 8.4 },
+      { name: "水利、环境和公共设施管理业", chg: 6.8 },
+      { name: "交通运输、仓储和邮政业", chg: 5.6 },
+      { name: "采矿业", chg: 4.6 },
+      { name: "房地产业", chg: -3.2 }
+    ]
+  },
+
+  /* 六、社会消费 */
+  consume: {
+    total: 268.6, chg: 5.1,
+    spark: [4.6, 4.8, 4.7, 4.9, 5.0, 5.1],
+    byArea: [
+      { name: "城镇消费品零售额", value: 218.4, chg: 5.0, share: 81.3 },
+      { name: "乡村消费品零售额", value: 50.2, chg: 5.6, share: 18.7 }
+    ],
+    byType: [
+      { name: "商品零售", value: 236.8, chg: 4.8, share: 88.2 },
+      { name: "餐饮收入", value: 31.8, chg: 7.2, share: 11.8 }
+    ]
+  },
+
+  /* 七、对外贸易 */
+  trade: {
+    total: 96.3, chg: 12.4,
+    spark: [9.6, 10.2, 10.8, 11.2, 11.8, 12.4],
+    io: [
+      { name: "进口总额", value: 24.6, chg: 8.2 },
+      { name: "出口总额", value: 71.7, chg: 13.9 }
+    ],
+    byMode: [
+      { name: "一般贸易", value: 68.4, chg: 14.2, share: 71.0 },
+      { name: "加工贸易", value: 12.6, chg: 6.8, share: 13.1 },
+      { name: "保税物流", value: 15.3, chg: 9.6, share: 15.9 }
+    ],
+    byCountry: [
+      { name: "哈萨克斯坦", value: 24.6, unit: "亿元", chg: 15.2 },
+      { name: "吉尔吉斯斯坦", value: 18.4, unit: "亿元", chg: 11.6 },
+      { name: "俄罗斯", value: 12.8, unit: "亿元", chg: 8.4 },
+      { name: "乌兹别克斯坦", value: 9.6, unit: "亿元", chg: 13.8 },
+      { name: "塔吉克斯坦", value: 6.2, unit: "亿元", chg: 6.4 }
+    ]
+  }
+};
+
+/* ============================================================
+ * 通用工具
+ * ============================================================ */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+
+const chgClass = v => (v > 0 ? "up" : v < 0 ? "down" : "flat");
+const arrow = v => (v > 0 ? "▲" : v < 0 ? "▼" : "—");
+const chgTag = (v, unit = "%") =>
+  `<span class="chg ${chgClass(v)}">${arrow(v)} ${Math.abs(v).toFixed(1)}${unit}</span>`;
+
+/* ============================================================
+ * 图表：SVG
+ * ============================================================ */
+function sparkline(values, w = 92, h = 34, color = "#8FD0FF", opacity = .28) {
+  const max = Math.max(...values), min = Math.min(...values);
+  const span = (max - min) || 1;
+  const pts = values.map((v, i) => [
+    (w * i) / (values.length - 1),
+    h - 4 - ((h - 8) * (v - min)) / span
+  ]);
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
+  const area = `${line} L${w} ${h} L0 ${h} Z`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+    <path d="${area}" fill="${color}" opacity="${opacity}"/>
+    <path d="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function lineChart({ labels, values, w = 315, h = 168, color = "#1467D8" }) {
+  const padL = 34, padR = 14, padT = 22, padB = 26;
+  const iw = w - padL - padR, ih = h - padT - padB;
+  const max = Math.max(...values), min = Math.min(...values);
+  const span = (max - min) || 1;
+  const top = max + span * 0.28, bottom = min - span * 0.28;
+  const sx = i => padL + (iw * i) / (values.length - 1);
+  const sy = v => padT + ih * (1 - (v - bottom) / (top - bottom));
+
+  let grid = "", ticks = "";
+  for (let i = 0; i <= 2; i++) {
+    const y = padT + (ih * i) / 2;
+    const val = top - ((top - bottom) * i) / 2;
+    grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#EEF1F6" stroke-width="1" stroke-dasharray="3 3"/>`;
+    ticks += `<text x="${padL - 7}" y="${(y + 3.4).toFixed(1)}" text-anchor="end" font-size="9" fill="#9AA5B6">${val.toFixed(1)}</text>`;
+  }
+  const pts = values.map((v, i) => [sx(i), sy(v)]);
+  const line = "M" + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L");
+  const area = `${line} L${sx(values.length - 1).toFixed(1)} ${(padT + ih).toFixed(1)} L${padL} ${(padT + ih).toFixed(1)} Z`;
+
+  let dots = "", xlabels = "";
+  values.forEach((v, i) => {
+    const x = sx(i).toFixed(1), y = sy(v).toFixed(1);
+    dots += `<circle cx="${x}" cy="${y}" r="3.4" fill="#fff" stroke="${color}" stroke-width="2"/>`;
+    dots += `<text x="${x}" y="${(sy(v) - 9).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${color}">${v}</text>`;
+    xlabels += `<text x="${x}" y="${h - 7}" text-anchor="middle" font-size="9" fill="#9AA5B6">${labels[i]}</text>`;
+  });
+
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <linearGradient id="lg-${Math.random().toString(36).slice(2, 7)}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${color}" stop-opacity=".22"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${grid}${ticks}
+    <path d="${area}" fill="${color}" opacity=".13"/>
+    <path d="${line}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dots}${xlabels}
+  </svg>`;
+}
+
+function donut(items, size = 132, center = { num: "", unit: "" }) {
+  let acc = 0;
+  const stops = items.map(it => {
+    const start = acc;
+    acc += it.share;
+    return `${it.color} ${start.toFixed(1)}% ${Math.min(acc, 100).toFixed(1)}%`;
+  });
+  return `<div class="donut" style="width:${size}px;height:${size}px;background:conic-gradient(${stops.join(",")})">
+    <div class="donut-hole">
+      <div class="donut-num num">${center.num}</div>
+      <div class="donut-unit">${center.unit}</div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+ * 组件
+ * ============================================================ */
+function rankList(list, unit = "", showChg = true) {
+  const max = Math.max(...list.map(i => i.value));
+  return list.map((it, i) => `
+    <div class="rank-item">
+      <div class="rank-no ${i < 3 ? "top" : ""}">${i + 1}</div>
+      <div class="rank-main">
+        <div class="rank-head">
+          <span class="rank-name">${it.name}${showChg && it.chg != null ? ` <span class="chg ${chgClass(it.chg)}" style="font-size:10px">${arrow(it.chg)}${Math.abs(it.chg).toFixed(1)}%</span>` : ""}</span>
+          <span class="rank-val num">${it.value.toLocaleString()}<em>${unit}</em></span>
+        </div>
+        <div class="rank-bar"><i style="width:${((it.value / max) * 100).toFixed(1)}%"></i></div>
+      </div>
+    </div>`).join("");
+}
+
+function listRows(list, withBar = true) {
+  const max = Math.max(...list.map(i => i.value));
+  return list.map(it => `
+    <div class="ind-row">
+      <div class="ir-top">
+        <span class="ir-name">${it.name}</span>
+        <span class="ir-val num">${it.value.toLocaleString()}<span>${it.unit || ""}</span></span>
+        ${chgTag(it.chg)}
+      </div>
+      ${withBar ? `<div class="ir-bar"><i style="width:${((it.value / max) * 100).toFixed(1)}%"></i></div>` : ""}
+    </div>`).join("");
+}
+
+function subHead(title, sub, hideBack) {
+  const backBtn = hideBack
+    ? `<span style="width:38px;height:38px"></span>`
+    : `<button class="back" onclick="back()" aria-label="返回">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>`;
+  return `<header class="page-head sub-head">
+    <div class="sub-nav">
+      ${backBtn}
+      <div class="sub-title">${title}</div>
+      <button class="sub-icon" onclick="toast('原型演示：暂无更多操作')">
+        <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>
+      </button>
+    </div>
+    ${sub ? `<div class="sub-sub">${sub}</div>` : ""}
+  </header>`;
+}
+
+function cardHead(title, cat) {
+  return `<div class="panel-head">
+      <i class="ph-line left"></i>
+      <span class="ph-wrap"><span class="ph-badge">${title}</span></span>
+      <i class="ph-line right"></i>
+    </div>${cat ? `<div class="ph-sub"><i class="ph-dots"></i><span>${cat}</span><i class="ph-dots"></i></div>` : ""}`;
+}
+
+/* 首页指标滚动播报 */
+function tickerHTML() {
+  const items = [
+    ["地区生产总值", "1186.4 亿元", 6.8],
+    ["规上工业增加值", "9.2%", 9.2],
+    ["固定资产投资", "7.5%", 7.5],
+    ["社会消费品零售总额", "268.6 亿元", 5.1],
+    ["进出口总额", "96.3 亿元", 12.4],
+    ["城镇居民人均可支配收入", "32,860 元", 5.6],
+    ["农村居民人均可支配收入", "13,542 元", 8.2],
+    ["一般公共预算收入", "98.6 亿元", 6.3]
+  ];
+  const one = items.map(it =>
+    `<span><em>●</em>${it[0]} <b class="num">${it[1]}</b> <i class="${chgClass(it[2])}">▲ ${it[2]}%</i></span>`
+  ).join("");
+  return `<div class="ticker"><div class="ticker-track">${one}${one}</div></div>`;
+}
+
+/* 首页指标卡图标与配色 */
+const METRIC_ICON = {
+  industry: { g: "linear-gradient(135deg,#1B6FE0,#4FA0F5)", svg: '<path d="M3 21V9l6 4V9l6 4V3h6v18z"/>' },
+  invest: { g: "linear-gradient(135deg,#5A5FE0,#8B8BF5)", svg: '<path d="M3 17l6-6 4 4 7-8"/><path d="M14 7h6v6"/>' },
+  consume: { g: "linear-gradient(135deg,#E08A2A,#F5B14F)", svg: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.4 12.2a1.6 1.6 0 001.6 1.3h8.6a1.6 1.6 0 001.6-1.3L21 7H6"/>' },
+  trade: { g: "linear-gradient(135deg,#0F8FA8,#35C3D8)", svg: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18-3-4-3-14.5 0-18z"/>' },
+  city: { g: "linear-gradient(135deg,#1E9E6A,#3BC48C)", svg: '<path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-5h6v5"/>' },
+  rural: { g: "linear-gradient(135deg,#2FA36B,#63D49A)", svg: '<path d="M20 4C10 4 4 9 4 17c0 1 1 2 2 2 8 0 14-5 14-15z"/><path d="M6 18L14 10"/>' },
+  cpi: { g: "linear-gradient(135deg,#C2593D,#F0873A)", svg: '<path d="M20 13l-7 7-9-9V4h7l9 9z"/><circle cx="7.6" cy="7.6" r="1.4"/>' },
+  rev: { g: "linear-gradient(135deg,#1467D8,#48A0F0)", svg: '<path d="M8 7l4 5 4-5M12 12v6M8 13h8M8 16h8"/>' },
+  exp: { g: "linear-gradient(135deg,#7A5AF0,#A78BF5)", svg: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>' }
+};
+
+/* ============================================================
+ * 页面：首页（宏观经济总览）
+ * ============================================================ */
+function pageHome() {
+  const o = D.overview;
+  const metrics = o.metrics.map(m => {
+    const isRate = m.type === "rate";
+    const ic = METRIC_ICON[m.icon] || METRIC_ICON.industry;
+    const val = isRate
+      ? `<span class="mv">${m.value.toFixed(1)}</span><span class="u">%</span>`
+      : `<span class="mv">${m.value.toLocaleString()}</span><span class="u">${m.unit}</span>`;
+    const foot = isRate
+      ? `<span class="m-tip">${m.foot}</span>`
+      : `<span class="m-badge ${chgClass(m.chg)}">${arrow(m.chg)} ${Math.abs(m.chg).toFixed(1)}%</span><span class="m-tip">${m.foot}</span>`;
+    return `<div class="metric" onclick="${m.href ? `go('${m.href}')` : `toast('${m.name}')`}">
+      <div class="m-icon" style="background:${ic.g}">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic.svg}</svg>
+      </div>
+      <div class="m-name">${m.name}</div>
+      <div class="m-val num">${val}</div>
+      <div class="m-foot">${foot}</div>
+    </div>`;
+  }).join("");
+
+  return `<section class="page active" id="page-home">
+    <header class="page-head home-head">
+      <div class="hh-row">
+        <div class="hh-brand">
+          <div class="hh-logo">巴</div>
+          <div class="hh-txt">
+            <h1>数字巴州</h1>
+            <p>巴音郭楞蒙古自治州 · 经济运行监测</p>
+          </div>
+        </div>
+      </div>
+      <div class="hh-period" onclick="toast('数据周期：${D.period}')">
+        <span class="pulse"></span><span>${D.period}</span>
+        <svg class="caret" viewBox="0 0 24 24" width="12" height="12"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </header>
+
+    <div class="page-body home-body">
+      <div class="hero">
+        <div class="hero-head">
+          <span class="hero-label">地区生产总值（GDP）· 累计</span>
+          <span class="hero-badge"><i class="live-dot"></i>实时监测</span>
+        </div>
+        <div class="hero-body">
+          <div>
+            <div class="hero-value num"><span class="hero-num" id="hero-gdp">${o.gdp.toLocaleString()}</span><span class="unit">亿元</span></div>
+            <div class="hero-chg"><span class="chg up">▲ ${o.gdpChg.toFixed(1)}%</span><span class="vs">同比增长</span></div>
+          </div>
+          <div class="hero-spark">${sparkline(o.spark, 92, 38, "#BFE1FF", .34)}</div>
+        </div>
+        <div class="hero-foot">
+          ${o.foot.map(f => `<div class="hf-item"><span>${f.k}</span><b class="num">${f.v}</b></div>`).join("")}
+        </div>
+      </div>
+
+      ${tickerHTML()}
+
+      <div class="grid-metrics">${metrics}</div>
+
+      <div class="notice">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.1"/></svg>
+        <span>数据来源：巴州统计局 · 更新于 2024-10-18 09:30</span>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+ * 页面：专题
+ * ============================================================ */
+function pageTopics() {
+  const topics = [
+    { key: "gdp", title: "地区生产总值", desc: "总量 · 产业结构 · 行业拉动", val: "1186.4", unit: "亿元", chg: 6.8, color: "linear-gradient(135deg,#1467D8,#2E86F0)", icon: "bar" },
+    { key: "agri", title: "农业发展", desc: "农产品产量 · 播种面积 · 畜禽存出栏", val: "128.6", unit: "万吨", chg: 3.2, color: "linear-gradient(135deg,#1E9E6A,#3BC48C)", icon: "leaf" },
+    { key: "industry", title: "工业发展", desc: "工业生产 · 工业效益 · 主要产品", val: "9.2", unit: "%", chg: 9.2, color: "linear-gradient(135deg,#1B6FE0,#4FA0F5)", icon: "factory" },
+    { key: "invest", title: "固定资产投资", desc: "投资总量 · 三次产业 · 分行业", val: "468.2", unit: "亿元", chg: 7.5, color: "linear-gradient(135deg,#5A5FE0,#8B8BF5)", icon: "chart" },
+    { key: "consume", title: "社会消费", desc: "社零总额 · 城乡分布 · 消费类型", val: "268.6", unit: "亿元", chg: 5.1, color: "linear-gradient(135deg,#E08A2A,#F5B14F)", icon: "cart" },
+    { key: "trade", title: "对外贸易", desc: "进出口 · 贸易方式 · 国别地区", val: "96.3", unit: "亿元", chg: 12.4, color: "linear-gradient(135deg,#0F8FA8,#35C3D8)", icon: "globe" }
+  ];
+  const icons = {
+    bar: '<path d="M4 20V10M10 20V4M16 20v-7M22 20V7" />',
+    leaf: '<path d="M20 4C10 4 4 9 4 17c0 1 1 2 2 2 8 0 14-5 14-15z"/><path d="M6 18L14 10"/>',
+    factory: '<path d="M3 21V9l6 4V9l6 4V3h6v18z"/>',
+    chart: '<path d="M4 19V5M4 19h16"/><path d="M8 15l4-5 3 3 4-6"/>',
+    cart: '<circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.4 12.2a2 2 0 002 1.6h8.2a2 2 0 002-1.6L21 7H6"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18-3-4-3-14.5 0-18z"/>'
+  };
+  const wrap = arr => arr.map(t => `
+    <div class="topic-card" onclick="go('${t.key}')">
+      <div class="tc-icon" style="background:${t.color}">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[t.icon]}</svg>
+      </div>
+      <div class="tc-main">
+        <div class="tc-title">${t.title}</div>
+        <div class="tc-desc">${t.desc}</div>
+      </div>
+      <div class="tc-right">
+        <div class="tc-val num">${t.val}<span>${t.unit}</span></div>
+        <div class="tc-chg ${chgClass(t.chg)}">${arrow(t.chg)} ${Math.abs(t.chg).toFixed(1)}%</div>
+      </div>
+    </div>`).join("");
+
+  return `<section class="page" id="page-topics">
+    ${subHead("经济专题", D.period + " · 六大领域经济运行监测", true)}
+    <div class="page-body" style="padding-top:14px">
+      <div class="chips">
+        <span class="chip active">全部</span>
+        <span class="chip" onclick="toast('原型演示：筛选其他领域')">宏观</span>
+        <span class="chip" onclick="toast('原型演示：筛选其他领域')">产业</span>
+        <span class="chip" onclick="toast('原型演示：筛选其他领域')">需求</span>
+      </div>
+      ${wrap(topics)}
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+ * 页面：地区生产总值
+ * ============================================================ */
+function pageGdp() {
+  const g = D.gdp;
+  const indRows = g.industries.map(it => `
+    <div class="ind-row">
+      <div class="ir-top">
+        <span class="ir-name"><i class="lg-dot" style="display:inline-block;background:${it.color};margin-right:6px;vertical-align:middle"></i>${it.name}</span>
+        <span class="ir-val num">${it.value}<span>亿元</span></span>
+        ${chgTag(it.chg)}
+      </div>
+      <div class="ir-sub">占比 ${it.share}% · 贡献值 ${it.contrib} 亿元 · 拉动 ${it.pull} 个百分点</div>
+      <div class="ir-bar"><i style="width:${it.share}%;background:${it.color}"></i></div>
+    </div>`).join("");
+
+  const sectorRows = g.sectors.map(it => `
+    <div class="ind-row">
+      <div class="ir-top">
+        <span class="ir-name">${it.name}</span>
+        <span class="ir-val num">${it.value}<span>亿元</span></span>
+        ${chgTag(it.chg)}
+      </div>
+      <div class="ir-sub">占比 ${it.share}% · 贡献值 ${it.contrib} 亿元 · 拉动 ${it.pull} 个百分点</div>
+      <div class="ir-bar"><i style="width:${it.share}%"></i></div>
+    </div>`).join("");
+
+  return `<section class="page" id="page-gdp">
+    ${subHead("地区生产总值", "三次产业 · 行业拉动 · 分地区")}
+    <div class="page-body" style="padding-top:14px">
+
+      <div class="hero" style="margin-bottom:12px">
+        <div class="hero-head">
+          <span class="hero-label">地区生产总值（GDP）· 累计</span>
+          <span class="hero-badge">${D.period}</span>
+        </div>
+        <div class="hero-body">
+          <div>
+            <div class="hero-value num">${g.total.toLocaleString()}<span class="unit">亿元</span></div>
+            <div class="hero-chg"><span class="chg up">▲ ${g.chg.toFixed(1)}%</span><span class="vs">同比增长</span></div>
+          </div>
+          <div>${sparkline(D.overview.spark, 92, 38, "#BFE1FF", .3)}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        ${cardHead("GDP 累计增速走势", "单位：%")}
+        ${lineChart({ labels: g.quarterLabels, values: g.quarterValues })}
+      </div>
+
+      <div class="card">
+        ${cardHead("三大产业结构", "增加值 / 增速 / 拉动")}
+        <div class="donut-wrap">
+          ${donut(g.industries, 128, { num: g.total, unit: "亿元" })}
+          <div class="legend">
+            ${g.industries.map(it => `<div class="lg-item"><i class="lg-dot" style="background:${it.color}"></i>${it.name}<b class="num">${it.share}%</b></div>`).join("")}
+          </div>
+        </div>
+        <div style="margin-top:6px">${indRows}</div>
+      </div>
+
+      <div class="card">
+        ${cardHead("各行业贡献与拉动", "按行业门类")}
+        ${sectorRows}
+      </div>
+
+      <div class="card">
+        ${cardHead("各县市生产总值", "单位：亿元")}
+        ${rankList(g.regions, "亿元")}
+      </div>
+
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+ * 页面：农业发展
+ * ============================================================ */
+function pageAgri() {
+  const a = D.agri;
+  const chips = [
+    { key: "grain", label: "粮食产量" },
+    { key: "cotton", label: "棉花播种面积" },
+    { key: "sheep", label: "羊出栏" }
+  ];
+  return `<section class="page" id="page-agri">
+    ${subHead("农业发展", "产量 · 播种面积 · 畜禽存出栏")}
+    <div class="page-body" style="padding-top:14px">
+
+      <div class="card">
+        ${cardHead("农产品产量", a.output[0].unit)}
+        ${listRows(a.output)}
+      </div>
+
+      <div class="card">
+        ${cardHead("农作物播种面积", "万亩")}
+        ${listRows(a.sowing)}
+      </div>
+
+      <div class="card">
+        ${cardHead("畜禽存出栏量", "万头 / 万只")}
+        ${listRows(a.livestock)}
+      </div>
+
+      <div class="card">
+        ${cardHead("各地区农业指标排行", "点击切换")}
+        <div class="chips" id="agri-chips">
+          ${chips.map((c, i) => `<span class="chip ${i === 0 ? "active" : ""}" data-key="${c.key}" onclick="switchAgri('${c.key}')">${c.label}</span>`).join("")}
+        </div>
+        <div id="agri-rank">${rankList(a.regions.grain.list, "万吨")}</div>
+        <div class="ir-sub" id="agri-rank-tip" style="margin-top:8px">${a.regions.grain.label}</div>
+      </div>
+
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+ * 页面：工业发展
+ * ============================================================ */
+function pageIndustry() {
+  const ind = D.industry;
+  const prodRows = ind.products.map(p => `
+    <div class="ind-row">
+      <div class="ir-top">
+        <span class="ir-name">${p.name}</span>
+        <span class="ir-val num">${p.value.toLocaleString()}<span>${p.unit}</span></span>
+        ${chgTag(p.chg)}
+      </div>
+    </div>`).join("");
+
+  return `<section class="page" id="page-industry">
+    ${subHead("工业发展", "工业生产 · 工业效益")}
+    <div class="page-body" style="padding-top:14px">
+
+      <div class="seg" id="ind-seg">
+        <div class="seg-item active" data-key="prod" onclick="seg('ind-seg','prod')">工业生产</div>
+        <div class="seg-item" data-key="benefit" onclick="seg('ind-seg','benefit')">工业效益</div>
+      </div>
+
+      <div class="seg-panel active" data-key="prod">
+        <div class="hero">
+          <div class="hero-head">
+            <span class="hero-label">规模以上工业增加值增速</span>
+            <span class="hero-badge">${D.period}</span>
+          </div>
+          <div class="hero-body">
+            <div>
+              <div class="hero-value num">${ind.added.value.toFixed(1)}<span class="unit">%</span></div>
+              <div class="hero-chg"><span class="chg up">▲ 较上期 +0.3</span><span class="vs">个百分点</span></div>
+            </div>
+            <div>${sparkline([7.8, 8.1, 8.3, 8.6, 8.9, 9.2], 92, 38, "#BFE1FF", .3)}</div>
+          </div>
+          <div class="hero-foot">
+            <div class="hf-item"><span>当月增速</span><b class="num">${ind.added.month}%</b></div>
+            <div class="hf-item"><span>工业用电量</span><b class="num">${ind.electricity.value} 亿kW·h</b></div>
+            <div class="hf-item"><span>用电量增速</span><b class="num up">▲ ${ind.electricity.chg}%</b></div>
+          </div>
+        </div>
+
+        <div class="card">
+          ${cardHead("按行业门类分", "增加值增速 / 占比")}
+          ${ind.byCategory.map(it => `
+            <div class="ind-row">
+              <div class="ir-top">
+                <span class="ir-name">${it.name}</span>
+                <span class="ir-val num">${it.share}%<span>占比</span></span>
+                ${chgTag(it.chg)}
+              </div>
+              <div class="ir-bar"><i style="width:${it.share}%"></i></div>
+            </div>`).join("")}
+        </div>
+
+        <div class="card">
+          ${cardHead("按登记注册类型分", "增加值增速")}
+          ${ind.byRegister.map(it => `
+            <div class="ind-row">
+              <div class="ir-top">
+                <span class="ir-name">${it.name}</span>
+                ${chgTag(it.chg)}
+              </div>
+              <div class="ir-bar"><i style="width:${Math.min(it.chg * 7, 100)}%"></i></div>
+            </div>`).join("")}
+        </div>
+
+        <div class="card">
+          ${cardHead("主要产品产量", "累计值 / 同比增速")}
+          ${prodRows}
+        </div>
+      </div>
+
+      <div class="seg-panel" data-key="benefit">
+        <div class="hero">
+          <div class="hero-head">
+            <span class="hero-label">规模以上工业企业营业收入 · 累计</span>
+            <span class="hero-badge">${D.period}</span>
+          </div>
+          <div class="hero-body">
+            <div>
+              <div class="hero-value num">${ind.benefit.revenue.value.toLocaleString()}<span class="unit">亿元</span></div>
+              <div class="hero-chg"><span class="chg up">▲ ${ind.benefit.revenue.chg.toFixed(1)}%</span><span class="vs">同比增长</span></div>
+            </div>
+            <div>${sparkline(ind.benefit.sparkRevenue, 92, 38, "#BFE1FF", .3)}</div>
+          </div>
+        </div>
+
+        <div class="hero" style="background:linear-gradient(135deg,#0C3F9A 0%,#1A63D0 60%,#2E82E6 100%)">
+          <div class="hero-head">
+            <span class="hero-label">规模以上工业企业利润总额 · 累计</span>
+            <span class="hero-badge">${D.period}</span>
+          </div>
+          <div class="hero-body">
+            <div>
+              <div class="hero-value num">${ind.benefit.profit.value.toLocaleString()}<span class="unit">亿元</span></div>
+              <div class="hero-chg"><span class="chg up">▲ ${ind.benefit.profit.chg.toFixed(1)}%</span><span class="vs">同比增长</span></div>
+            </div>
+            <div>${sparkline(ind.benefit.sparkProfit, 92, 38, "#BFE1FF", .3)}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          ${cardHead("营业收入累计增速走势", "单位：%")}
+          ${lineChart({ labels: ["4月", "5月", "6月", "7月", "8月", "9月"], values: [7.2, 7.4, 7.3, 7.5, 7.6, 7.6], color: "#1467D8" })}
+        </div>
+
+        <div class="card">
+          ${cardHead("利润总额累计增速走势", "单位：%")}
+          ${lineChart({ labels: ["4月", "5月", "6月", "7月", "8月", "9月"], values: [7.8, 8.0, 7.9, 8.1, 8.2, 8.4], color: "#0C3F9A" })}
+        </div>
+      </div>
+
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+ * 页面：固定资产投资
+ * ============================================================ */
+function pageInvest() {
+  const inv = D.invest;
+  return `<section class="page" id="page-invest">
+    ${subHead("固定资产投资", "总量 · 三次产业 · 分行业")}
+    <div class="page-body" style="padding-top:14px">
+
+      <div class="hero">
+        <div class="hero-head">
+          <span class="hero-label">固定资产投资 · 累计</span>
+          <span class="hero-badge">${D.period}</span>
+        </div>
+        <div class="hero-body">
+          <div>
+            <div class="hero-value num">${inv.total.toLocaleString()}<span class="unit">亿元</span></div>
+            <div class="hero-chg"><span class="chg up">▲ ${inv.chg.toFixed(1)}%</span><span class="vs">同比增长</span></div>
+          </div>
+          <div>${sparkline(inv.spark, 92, 38, "#BFE1FF", .3)}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        ${cardHead("固定资产投资增速走势", "单位：%")}
+        ${lineChart({ labels: ["4月", "5月", "6月", "7月", "8月", "9月"], values: [6.8, 7.0, 7.1, 7.2, 7.4, 7.5] })}
+      </div>
+
+      <div class="card">
+        ${cardHead("按三次产业分", "投资额 / 增速 / 占比")}
+        ${inv.byIndustry3.map(it => `
+          <div class="ind-row">
+            <div class="ir-top">
+              <span class="ir-name">${it.name}</span>
+              <span class="ir-val num">${it.value}<span>亿元</span></span>
+              ${chgTag(it.chg)}
+            </div>
+            <div class="ir-sub">占比 ${it.share}%</div>
+            <div class="ir-bar"><i style="width:${it.share}%"></i></div>
+          </div>`).join("")}
+      </div>
+
+      <div class="card">
+        ${cardHead("按行业分", "投资增速")}
+        ${inv.bySector.map(it => `
+          <div class="ind-row">
+            <div class="ir-top">
+              <span class="ir-name">${it.name}</span>
+              ${chgTag(it.chg)}
+            </div>
+            <div class="ir-bar"><i style="width:${Math.min(Math.abs(it.chg) * 7, 100)}%;background:${it.chg < 0 ? "linear-gradient(90deg,#6EDCB4,#12A67A)" : "linear-gradient(90deg,#7BB8F8,#1467D8)"}"></i></div>
+          </div>`).join("")}
+      </div>
+
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+ * 页面：社会消费
+ * ============================================================ */
+function pageConsume() {
+  const c = D.consume;
+  return `<section class="page" id="page-consume">
+    ${subHead("社会消费", "社零总额 · 城乡分布 · 消费类型")}
+    <div class="page-body" style="padding-top:14px">
+
+      <div class="hero">
+        <div class="hero-head">
+          <span class="hero-label">社会消费品零售总额 · 累计</span>
+          <span class="hero-badge">${D.period}</span>
+        </div>
+        <div class="hero-body">
+          <div>
+            <div class="hero-value num">${c.total.toLocaleString()}<span class="unit">亿元</span></div>
+            <div class="hero-chg"><span class="chg up">▲ ${c.chg.toFixed(1)}%</span><span class="vs">同比增长</span></div>
+          </div>
+          <div>${sparkline(c.spark, 92, 38, "#FFE2B8", .32)}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        ${cardHead("社零总额增速走势", "单位：%")}
+        ${lineChart({ labels: ["4月", "5月", "6月", "7月", "8月", "9月"], values: [4.6, 4.8, 4.7, 4.9, 5.0, 5.1], color: "#E08A2A" })}
+      </div>
+
+      <div class="card">
+        ${cardHead("按经营单位所在地分", "累计值 / 增速")}
+        ${c.byArea.map(it => `
+          <div class="ind-row">
+            <div class="ir-top">
+              <span class="ir-name">${it.name}</span>
+              <span class="ir-val num">${it.value}<span>亿元</span></span>
+              ${chgTag(it.chg)}
+            </div>
+            <div class="ir-sub">占比 ${it.share}%</div>
+            <div class="ir-bar"><i style="width:${it.share}%;background:linear-gradient(90deg,#F5C173,#E08A2A)"></i></div>
+          </div>`).join("")}
+      </div>
+
+      <div class="card">
+        ${cardHead("按消费类型分", "累计值 / 增速")}
+        ${c.byType.map(it => `
+          <div class="ind-row">
+            <div class="ir-top">
+              <span class="ir-name">${it.name}</span>
+              <span class="ir-val num">${it.value}<span>亿元</span></span>
+              ${chgTag(it.chg)}
+            </div>
+            <div class="ir-sub">占比 ${it.share}%</div>
+            <div class="ir-bar"><i style="width:${it.share}%"></i></div>
+          </div>`).join("")}
+      </div>
+
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+ * 页面：对外贸易
+ * ============================================================ */
+function pageTrade() {
+  const t = D.trade;
+  return `<section class="page" id="page-trade">
+    ${subHead("对外贸易", "进出口 · 贸易方式 · 国别地区")}
+    <div class="page-body" style="padding-top:14px">
+
+      <div class="hero" style="background:linear-gradient(135deg,#0B6F88 0%,#0F97B2 55%,#2BB8D0 100%)">
+        <div class="hero-head">
+          <span class="hero-label">进出口总额 · 累计</span>
+          <span class="hero-badge">${D.period}</span>
+        </div>
+        <div class="hero-body">
+          <div>
+            <div class="hero-value num">${t.total.toLocaleString()}<span class="unit">亿元</span></div>
+            <div class="hero-chg"><span class="chg up">▲ ${t.chg.toFixed(1)}%</span><span class="vs">同比增长</span></div>
+          </div>
+          <div>${sparkline(t.spark, 92, 38, "#C8F2FA", .32)}</div>
+        </div>
+        <div class="hero-foot">
+          <div class="hf-item"><span>进口总额</span><b class="num">${t.io[0].value} 亿元</b></div>
+          <div class="hf-item"><span>进口增速</span><b class="num">▲ ${t.io[0].chg}%</b></div>
+          <div class="hf-item"><span>出口总额</span><b class="num">${t.io[1].value} 亿元</b></div>
+          <div class="hf-item"><span>出口增速</span><b class="num">▲ ${t.io[1].chg}%</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        ${cardHead("进出口增速走势", "单位：%")}
+        ${lineChart({ labels: ["4月", "5月", "6月", "7月", "8月", "9月"], values: [9.6, 10.2, 10.8, 11.2, 11.8, 12.4], color: "#0F97B2" })}
+      </div>
+
+      <div class="card">
+        ${cardHead("按贸易方式分", "累计值 / 增速 / 占比")}
+        ${t.byMode.map(it => `
+          <div class="ind-row">
+            <div class="ir-top">
+              <span class="ir-name">${it.name}</span>
+              <span class="ir-val num">${it.value}<span>亿元</span></span>
+              ${chgTag(it.chg)}
+            </div>
+            <div class="ir-sub">占比 ${it.share}%</div>
+            <div class="ir-bar"><i style="width:${it.share}%;background:linear-gradient(90deg,#5FD3E5,#0F8FA8)"></i></div>
+          </div>`).join("")}
+      </div>
+
+      <div class="card">
+        ${cardHead("按国别（地区）分", "进出口额 / 增速")}
+        ${rankList(t.byCountry, "亿元")}
+      </div>
+
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+ * 页面：分析
+ * ============================================================ */
+function pageAnalysis() {
+  const g = D.gdp;
+  return `<section class="page" id="page-analysis">
+    ${subHead("研判分析", "指标对比 · 地区排名", true)}
+    <div class="page-body" style="padding-top:14px">
+
+      <div class="card" style="background:linear-gradient(135deg,#0F52BE,#2E86F0);color:#fff">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:12px;opacity:.85">经济运行综合指数</div>
+            <div style="font-size:30px;font-weight:700;margin-top:6px" class="num">86.5</div>
+            <div style="font-size:11px;margin-top:6px;opacity:.9">较上期 <b>+2.1</b> · 处于<span style="background:rgba(255,255,255,.2);padding:1px 7px;border-radius:8px;margin-left:3px">良好区间</span></div>
+          </div>
+          <svg viewBox="0 0 120 60" width="118" height="58">
+            <defs><linearGradient id="gauge" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8FE3C0"/><stop offset="60%" stop-color="#FFD98A"/><stop offset="100%" stop-color="#FF9B85"/></linearGradient></defs>
+            <path d="M10 54a50 50 0 01100 0" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M10 54a50 50 0 01100 0" fill="none" stroke="url(#gauge)" stroke-width="9" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="24"/>
+            <circle cx="82" cy="18" r="4.5" fill="#fff"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        ${cardHead("主要指标增速对比", "单位：%")}
+        ${[
+          { n: "进出口总额", v: 12.4 },
+          { n: "规模以上工业增加值", v: 9.2 },
+          { n: "农村居民人均可支配收入", v: 8.2 },
+          { n: "固定资产投资", v: 7.5 },
+          { n: "地区生产总值", v: 6.8 },
+          { n: "一般公共预算收入", v: 6.3 },
+          { n: "城镇居民人均可支配收入", v: 5.6 },
+          { n: "社会消费品零售总额", v: 5.1 }
+        ].map(it => `
+          <div class="ind-row">
+            <div class="ir-top">
+              <span class="ir-name">${it.n}</span>
+              <span class="ir-val num up">${it.v}%</span>
+            </div>
+            <div class="ir-bar"><i style="width:${(it.v / 12.4 * 100).toFixed(1)}%"></i></div>
+          </div>`).join("")}
+      </div>
+
+      <div class="card">
+        ${cardHead("各县市 GDP 排名", "单位：亿元")}
+        ${rankList(g.regions, "亿元")}
+      </div>
+
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+ * 页面：我的
+ * ============================================================ */
+function pageMine() {
+  const rows = [
+    { t: "我的关注指标", d: "GDP、规上工业增加值、社零总额", c: "3 项" },
+    { t: "预警消息订阅", d: "指标异动实时推送", c: "已开启" },
+    { t: "数据与口径说明", d: "指标定义 · 统计口径 · 更新时间", c: "" },
+    { t: "关于数字巴州", d: "版本 v1.0.0 · 巴州统计局", c: "" }
+  ];
+  return `<section class="page" id="page-mine">
+    ${subHead("我的", "", true)}
+    <div class="page-body" style="padding-top:14px">
+      <div class="profile">
+        <div class="avatar">李</div>
+        <div style="flex:1">
+          <div class="pf-name">李某某</div>
+          <div class="pf-role">巴州经济和信息化局 · 主要领导</div>
+        </div>
+        <svg viewBox="0 0 24 24" width="18" height="18" opacity=".8"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="card">
+        ${rows.map(r => `
+          <div class="kv-row" onclick="toast('原型演示：${r.t}')" style="cursor:pointer">
+            <div class="kv-name">${r.t}<em>${r.d}</em></div>
+            <div class="kv-right" style="display:flex;align-items:center;gap:6px">
+              ${r.c ? `<span style="font-size:11px;color:var(--blue)">${r.c}</span>` : ""}
+              <svg viewBox="0 0 24 24" width="16" height="16" style="color:#C3CBD8"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>`).join("")}
+      </div>
+
+      <div class="notice" style="margin-top:2px">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.1"/></svg>
+        <span>本原型为界面演示，数据均为模拟数据</span>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+ * 页面：智能问数
+ * ============================================================ */
+const QUICK_QA = [
+  "巴州GDP是多少？",
+  "规模以上工业增加值增速",
+  "各县市GDP排名",
+  "粮食产量有多少",
+  "进出口总额是多少",
+  "三大产业结构"
+];
+
+function pageChat() {
+  return `<section class="page" id="page-chat">
+    <header class="page-head sub-head chat-head">
+      <div class="sub-nav">
+        <button class="back" onclick="back()" aria-label="返回">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="sub-title">智能问数</div>
+        <span style="width:38px;height:38px"></span>
+      </div>
+    </header>
+    <div class="chat-msgs" id="chat-msgs"></div>
+    <div class="chat-bar">
+      <input id="chat-input" type="text" placeholder="问点什么，如：今年GDP增速多少？"
+        onkeydown="if(event.key==='Enter'){sendQuestion();}" />
+      <button onclick="sendQuestion()">发送</button>
+    </div>
+  </section>`;
+}
+
+let chatInited = false;
+
+function chatInit() {
+  if (chatInited) return;
+  chatInited = true;
+  const box = $("#chat-msgs");
+  box.innerHTML = `
+    <div class="msg bot">
+      <div class="msg-av">AI</div>
+      <div class="bubble">
+        <div class="ans-text">您好，我是<b>巴州经济数据助手</b>，可快速查询全州主要经济指标。<br>试着这样问我：</div>
+        <div class="qa-chips">
+          ${QUICK_QA.map(q => `<button onclick="sendQuestion('${q}')">${q}</button>`).join("")}
+        </div>
+      </div>
+    </div>`;
+}
+
+const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function pushMsg(role, html) {
+  const box = $("#chat-msgs");
+  if (!box) return null;
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  div.innerHTML = `<div class="msg-av">${role === "user" ? "我" : "AI"}</div><div class="bubble">${html}</div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+function sendQuestion(text) {
+  const input = $("#chat-input");
+  const q = String(text != null ? text : (input ? input.value : "")).trim();
+  if (!q) return;
+  if (input) input.value = "";
+  pushMsg("user", escHtml(q));
+  const typing = pushMsg("bot", `<span class="typing"><i></i><i></i><i></i></span>`);
+  setTimeout(() => {
+    if (typing) typing.remove();
+    pushMsg("bot", renderAnswer(answerQuestion(q)));
+  }, 520);
+}
+
+function ansCards(cards) {
+  return `<div class="ans-cards">${cards.map(c => {
+    const v = typeof c.value === "number" ? c.value.toLocaleString() : c.value;
+    return `<div class="ans-card">
+      <div class="ac-label">${c.label}</div>
+      <div class="ac-val num">${v}${c.unit ? `<em>${c.unit}</em>` : ""}</div>
+      ${c.chg != null ? `<div class="ac-chg ${chgClass(c.chg)}">${arrow(c.chg)} ${Math.abs(c.chg).toFixed(1)}%</div>` : ""}
+    </div>`;
+  }).join("")}</div>`;
+}
+
+function renderAnswer(r) {
+  let h = `<div class="ans-text">${r.text}</div>`;
+  if (r.cards && r.cards.length) h += ansCards(r.cards);
+  if (r.list && r.list.length) h += `<div class="ans-list">${rankList(r.list, r.unit || "", r.showChg !== false)}</div>`;
+  if (r.link) h += `<br><button class="ans-link" onclick="go('${r.link.page}')">${r.link.text}
+      <svg viewBox="0 0 24 24" width="12" height="12"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>`;
+  return h;
+}
+
+/* 关键词匹配：从问题中识别指标并生成回答 */
+function answerQuestion(raw) {
+  const q = String(raw).toLowerCase().replace(/\s+/g, "");
+  const has = (...ws) => ws.some(w => q.includes(w));
+  const g = D.gdp, a = D.agri, ind = D.industry, inv = D.invest, c = D.consume, t = D.trade;
+
+  /* 居民消费价格 */
+  if (has("cpi", "消费价格", "物价", "通胀")) {
+    return {
+      text: `1-9月，全州居民消费价格指数（CPI）为 <b>101.4</b>，累计上涨 <b>1.4%</b>，涨幅较上期回落 0.1 个百分点，物价总体温和。`,
+      cards: [
+        { label: "居民消费价格指数", value: "101.4" },
+        { label: "累计涨幅", value: "1.4", unit: "%" }
+      ]
+    };
+  }
+
+  /* 各县市 GDP 排名 */
+  if (has("县", "市", "地区", "排行", "排名", "最高", "第一", "首位") && has("gdp", "生产总值", "经济总量")) {
+    return {
+      text: `1-9月，全州各县市生产总值排名如下（单位：亿元）：<b>库尔勒市</b>以 <b>542.3 亿元</b>居首，库尔勒经济技术开发区、轮台县分列二、三位；若羌县增速 8.3%，快于全州平均水平。`,
+      list: g.regions,
+      unit: "亿元",
+      link: { page: "gdp", text: "查看地区生产总值" }
+    };
+  }
+
+  /* 财政 */
+  if (has("财政", "预算")) {
+    return {
+      text: `1-9月，全州一般公共预算收入 <b>98.6 亿元</b>，同比增长 <b class="up">6.3%</b>；一般公共预算支出 <b>286.4 亿元</b>，同比增长 <b class="up">4.9%</b>。`,
+      cards: [
+        { label: "一般公共预算收入", value: "98.6", unit: "亿元", chg: 6.3 },
+        { label: "一般公共预算支出", value: "286.4", unit: "亿元", chg: 4.9 }
+      ]
+    };
+  }
+
+  /* 居民收入 */
+  if (has("可支配收入", "居民收入", "人均收入", "收入")) {
+    return {
+      text: `1-9月，全州城镇居民人均可支配收入 <b>32,860 元</b>，同比增长 <b class="up">5.6%</b>；农村居民人均可支配收入 <b>13,542 元</b>，同比增长 <b class="up">8.2%</b>，农村收入增速快于城镇 2.6 个百分点。`,
+      cards: [
+        { label: "城镇居民人均可支配收入", value: "32,860", unit: "元", chg: 5.6 },
+        { label: "农村居民人均可支配收入", value: "13,542", unit: "元", chg: 8.2 }
+      ]
+    };
+  }
+
+  /* 三大产业 */
+  if (has("产业结构", "三次产业", "三大产业", "三产", "占比")) {
+    return {
+      text: `1-9月，全州三次产业结构为 <b>11.6 : 47.8 : 40.6</b>。第二产业增加值 566.8 亿元，增长 8.1%，对经济增长的拉动为 3.7 个百分点，是经济增长的主要支撑；第三产业增加值 481.4 亿元，增长 6.0%。`,
+      list: g.industries.map(i => ({ name: i.name, value: i.value, chg: i.chg })),
+      unit: "亿元",
+      link: { page: "gdp", text: "查看三大产业详情" }
+    };
+  }
+
+  /* 行业 */
+  if (has("行业", "门类", "拉动", "贡献")) {
+    const top = g.sectors.slice().sort((x, y) => y.value - x.value).slice(0, 6);
+    return {
+      text: `从行业门类看，工业增加值 452.6 亿元，占GDP的 38.1%，拉动经济增长 3.5 个百分点，是第一引擎；农林牧渔业、建筑业紧随其后；房地产业增加值 52.8 亿元，下降 1.2%。`,
+      list: top.map(s => ({ name: s.name, value: s.value, chg: s.chg })),
+      unit: "亿元",
+      link: { page: "gdp", text: "查看各行业详情" }
+    };
+  }
+
+  /* GDP */
+  if (has("gdp", "生产总值", "经济总量", "经济规模", "经济增速")) {
+    return {
+      text: `1-9月，全州地区生产总值（GDP）<b>1186.4 亿元</b>，同比增长 <b class="up">6.8%</b>，较上半年提高 0.3 个百分点，高于全疆平均水平 1.2 个百分点。`,
+      cards: g.industries.map(i => ({ label: i.name, value: i.value, unit: "亿元", chg: i.chg })),
+      link: { page: "gdp", text: "查看地区生产总值" }
+    };
+  }
+
+  /* 工业效益 */
+  if (has("营业收入", "营收", "利润", "效益")) {
+    return {
+      text: `1-9月，全州规模以上工业企业实现营业收入 <b>862.4 亿元</b>，同比增长 <b class="up">7.6%</b>；实现利润总额 <b>96.8 亿元</b>，同比增长 <b class="up">8.4%</b>，工业效益持续改善。`,
+      cards: [
+        { label: "营业收入（累计）", value: "862.4", unit: "亿元", chg: 7.6 },
+        { label: "利润总额（累计）", value: "96.8", unit: "亿元", chg: 8.4 }
+      ],
+      link: { page: "industry", text: "查看工业效益详情" }
+    };
+  }
+
+  /* 工业用电量 */
+  if (has("用电量", "用电")) {
+    return {
+      text: `1-9月，全州工业用电量 <b>86.4 亿千瓦时</b>，同比增长 <b class="up">7.8%</b>，反映工业生产保持较快增长。`,
+      cards: [
+        { label: "工业用电量", value: "86.4", unit: "亿千瓦时", chg: 7.8 },
+        { label: "规上工业增加值", value: "9.2", unit: "%" }
+      ],
+      link: { page: "industry", text: "查看工业发展详情" }
+    };
+  }
+
+  /* 工业 */
+  if (has("工业", "规上", "规模以上", "制造业", "采矿业")) {
+    return {
+      text: `1-9月，全州规模以上工业增加值同比增长 <b class="up">9.2%</b>，较上期提高 0.3 个百分点。其中制造业增长 10.8%，采矿业增长 6.4%，电力、热力、燃气及水生产和供应业增长 5.2%。`,
+      cards: [
+        { label: "规上工业增加值", value: "9.2", unit: "%" },
+        { label: "制造业", value: "10.8", unit: "%" },
+        { label: "采矿业", value: "6.4", unit: "%" },
+        { label: "工业用电量", value: "86.4", unit: "亿千瓦时", chg: 7.8 }
+      ],
+      link: { page: "industry", text: "查看工业发展详情" }
+    };
+  }
+
+  /* 固定资产投资 */
+  if (has("投资", "固投")) {
+    return {
+      text: `1-9月，全州固定资产投资 <b>468.2 亿元</b>，同比增长 <b class="up">7.5%</b>。其中第二产业投资 268.4 亿元，增长 8.6%，占比 57.3%，是投资增长的主要动力；第一产业投资增长 12.4%。`,
+      cards: inv.byIndustry3.map(i => ({ label: i.name + "投资", value: i.value, unit: "亿元", chg: i.chg })),
+      link: { page: "invest", text: "查看固定资产投资详情" }
+    };
+  }
+
+  /* 社会消费 */
+  if (has("社零", "社会消费", "零售", "消费")) {
+    return {
+      text: `1-9月，全州社会消费品零售总额 <b>268.6 亿元</b>，同比增长 <b class="up">5.1%</b>。城镇零售额 218.4 亿元，增长 5.0%；乡村零售额 50.2 亿元，增长 5.6%；餐饮收入增长 7.2%，快于商品零售。`,
+      cards: [
+        { label: "社会消费品零售总额", value: "268.6", unit: "亿元", chg: 5.1 },
+        { label: "城镇消费品零售额", value: "218.4", unit: "亿元", chg: 5.0 },
+        { label: "乡村消费品零售额", value: "50.2", unit: "亿元", chg: 5.6 },
+        { label: "餐饮收入", value: "31.8", unit: "亿元", chg: 7.2 }
+      ],
+      link: { page: "consume", text: "查看社会消费详情" }
+    };
+  }
+
+  /* 对外贸易 */
+  if (has("进出口", "外贸", "出口", "进口", "贸易")) {
+    return {
+      text: `1-9月，全州实现进出口总额 <b>96.3 亿元</b>，同比增长 <b class="up">12.4%</b>。其中出口 71.7 亿元，增长 13.9%；进口 24.6 亿元，增长 8.2%；一般贸易占比 71.0%，为主要贸易方式；对哈萨克斯坦进出口 24.6 亿元，增长 15.2%。`,
+      cards: [
+        { label: "进出口总额", value: "96.3", unit: "亿元", chg: 12.4 },
+        { label: "出口总额", value: "71.7", unit: "亿元", chg: 13.9 },
+        { label: "进口总额", value: "24.6", unit: "亿元", chg: 8.2 },
+        { label: "一般贸易", value: "68.4", unit: "亿元", chg: 14.2 }
+      ],
+      link: { page: "trade", text: "查看对外贸易详情" }
+    };
+  }
+
+  /* 粮食及农产品 */
+  if (has("粮食", "小麦", "稻谷", "玉米", "豆类", "农产品", "产量")) {
+    return {
+      text: `1-9月，全州粮食产量 <b>128.6 万吨</b>，同比增长 <b class="up">3.2%</b>。其中小麦 62.4 万吨、玉米 54.8 万吨、稻谷 8.6 万吨、豆类 3.2 万吨；棉花产量 78.4 万吨，增长 1.8%。`,
+      cards: [
+        { label: "全州粮食产量", value: "128.6", unit: "万吨", chg: 3.2 },
+        { label: "小麦产量", value: "62.4", unit: "万吨", chg: 2.8 },
+        { label: "玉米产量", value: "54.8", unit: "万吨", chg: 3.6 },
+        { label: "稻谷产量", value: "8.6", unit: "万吨", chg: 1.4 },
+        { label: "豆类产量", value: "3.2", unit: "万吨", chg: 4.6 },
+        { label: "棉花产量", value: "78.4", unit: "万吨", chg: 1.8 }
+      ],
+      link: { page: "agri", text: "查看农业发展详情" }
+    };
+  }
+
+  /* 棉花及播种面积 */
+  if (has("棉花", "播种", "种植面积", "面积")) {
+    return {
+      text: `全州棉花播种面积 <b>512.6 万亩</b>，同比增长 <b class="up">0.9%</b>；棉花产量 78.4 万吨，增长 1.8%。分县市看，尉犁县播种面积 152.6 万亩、库尔勒市 128.4 万亩、轮台县 96.2 万亩，居全州前三位。`,
+      cards: [
+        { label: "棉花播种面积", value: "512.6", unit: "万亩", chg: 0.9 },
+        { label: "棉花产量", value: "78.4", unit: "万吨", chg: 1.8 },
+        { label: "小麦播种面积", value: "128.5", unit: "万亩", chg: 2.1 },
+        { label: "蔬菜播种面积", value: "32.4", unit: "万亩", chg: 4.1 }
+      ],
+      link: { page: "agri", text: "查看农业发展详情" }
+    };
+  }
+
+  /* 畜禽 */
+  if (has("猪", "牛", "羊", "畜禽", "存栏", "出栏", "畜牧")) {
+    return {
+      text: `1-9月，全州畜牧业生产总体平稳：生猪存栏 42.6 万头、出栏 58.2 万头；牛存栏 38.4 万头、出栏 16.8 万头；羊存栏 486.2 万只、出栏 528.6 万只，其中羊出栏同比增长 2.8%。`,
+      cards: [
+        { label: "生猪出栏", value: "58.2", unit: "万头", chg: 4.2 },
+        { label: "牛出栏", value: "16.8", unit: "万头", chg: 3.6 },
+        { label: "羊出栏", value: "528.6", unit: "万只", chg: 2.8 },
+        { label: "羊存栏", value: "486.2", unit: "万只", chg: 1.4 }
+      ],
+      link: { page: "agri", text: "查看农业发展详情" }
+    };
+  }
+
+  /* 农业综合 */
+  if (has("农业", "种植", "畜牧", "农林")) {
+    return {
+      text: `1-9月，全州农业生产总体平稳：粮食产量 128.6 万吨，增长 3.2%；棉花产量 78.4 万吨，增长 1.8%；猪、牛、羊出栏分别为 58.2 万头、16.8 万头、528.6 万只。`,
+      cards: [
+        { label: "粮食产量", value: "128.6", unit: "万吨", chg: 3.2 },
+        { label: "棉花产量", value: "78.4", unit: "万吨", chg: 1.8 },
+        { label: "羊出栏", value: "528.6", unit: "万只", chg: 2.8 },
+        { label: "生猪出栏", value: "58.2", unit: "万头", chg: 4.2 }
+      ],
+      link: { page: "agri", text: "查看农业发展详情" }
+    };
+  }
+
+  /* 经济运行总览 */
+  if (has("总览", "整体", "经济形势", "运行", "概况", "全貌", "怎么样", "总体")) {
+    return {
+      text: `1-9月，全州经济运行总体平稳、稳中有进：地区生产总值 <b>1186.4 亿元</b>，增长 <b class="up">6.8%</b>；规上工业增加值增长 <b class="up">9.2%</b>；固定资产投资增长 <b class="up">7.5%</b>；社会消费品零售总额 268.6 亿元，增长 <b class="up">5.1%</b>；进出口总额 96.3 亿元，增长 <b class="up">12.4%</b>。`,
+      cards: [
+        { label: "地区生产总值", value: "1186.4", unit: "亿元", chg: 6.8 },
+        { label: "规上工业增加值", value: "9.2", unit: "%" },
+        { label: "固定资产投资", value: "7.5", unit: "%" },
+        { label: "社会消费品零售总额", value: "268.6", unit: "亿元", chg: 5.1 },
+        { label: "进出口总额", value: "96.3", unit: "亿元", chg: 12.4 }
+      ]
+    };
+  }
+
+  /* 兜底 */
+  return {
+    text: `抱歉，暂未找到“${escHtml(raw)}”对应的指标。您可以试着问我：地区生产总值、规模以上工业增加值、固定资产投资、社会消费品零售总额、进出口、财政收入、居民收入、粮食产量、CPI 等。`
+  };
+}
+
+/* ============================================================
+ * 渲染 & 路由
+ * ============================================================ */
+const PAGES = {
+  home: pageHome,
+  topics: pageTopics,
+  gdp: pageGdp,
+  agri: pageAgri,
+  industry: pageIndustry,
+  invest: pageInvest,
+  consume: pageConsume,
+  trade: pageTrade,
+  analysis: pageAnalysis,
+  mine: pageMine,
+  chat: pageChat
+};
+
+const TABS = [
+  { key: "home", label: "总览", icon: '<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2"/><rect x="3" y="13" width="8" height="8" rx="2.2"/><rect x="13" y="13" width="8" height="8" rx="2.2"/></svg>' },
+  { key: "topics", label: "专题", icon: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 4.6-9 4.6L3 7.6 12 3z"/><path d="M3 12.4l9 4.6 9-4.6"/><path d="M3 16.8l9 4.6 9-4.6"/></svg>' },
+  { key: "analysis", label: "分析", icon: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6"/><path d="M4 20h16"/><path d="M7 16l4-5 3.5 3L19 8"/></svg>' },
+  { key: "mine", label: "我的", icon: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1-3.5 3.8-5.4 7.2-5.4s6.2 1.9 7.2 5.4"/></svg>' }
+];
+
+let current = "home";
+let stack = ["home"];
+let homeRaf = null;
+
+/* 首页 GDP 数字滚动动画 */
+function animateHome() {
+  const el = document.getElementById("hero-gdp");
+  if (!el) return;
+  const target = D.overview.gdp;
+  const dur = 900;
+  const t0 = performance.now();
+  if (homeRaf) cancelAnimationFrame(homeRaf);
+  const step = t => {
+    const p = Math.min(1, (t - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = (target * e).toLocaleString("zh-CN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    if (p < 1) homeRaf = requestAnimationFrame(step);
+  };
+  homeRaf = requestAnimationFrame(step);
+}
+
+function render(page) {
+  const vp = $("#viewport");
+  $$(".page", vp).forEach(el => el.classList.toggle("active", el.id === "page-" + page));
+  $$(".tab").forEach(el => el.classList.toggle("active", el.dataset.tab === page));
+  $("#tabbar").style.display = page === "chat" ? "none" : "flex";
+  $("#ai-fab").classList.toggle("show", page === "home");
+  if (page === "chat") chatInit();
+  if (page === "home") animateHome();
+  vp.scrollTop = 0;
+  current = page;
+}
+
+function go(page) {
+  if (page !== stack[stack.length - 1]) stack.push(page);
+  render(page);
+}
+
+function back() {
+  if (stack.length > 1) stack.pop();
+  render(stack[stack.length - 1] || "home");
+}
+
+function tabGo(page) {
+  stack = [page];
+  render(page);
+}
+
+function seg(scope, key) {
+  $$(`#${scope} .seg-item`).forEach(el => el.classList.toggle("active", el.dataset.key === key));
+  $$(`#${scope} .seg-panel`).forEach(el => el.classList.toggle("active", el.dataset.key === key));
+}
+
+function switchAgri(key) {
+  const r = D.agri.regions[key];
+  $$("#agri-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.key === key));
+  $("#agri-rank").innerHTML = rankList(r.list, r.unit);
+  $("#agri-rank-tip").textContent = r.label;
+}
+
+let toastTimer = null;
+function toast(msg) {
+  let el = $("#toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "toast";
+    $(".phone").appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+}
+
+/* ============================================================
+ * 初始化
+ * ============================================================ */
+function init() {
+  /* 微信 / iOS 微信内置浏览器：启用 :active 按压反馈 */
+  document.addEventListener("touchstart", function () {}, { passive: true });
+  $("#viewport").innerHTML = Object.keys(PAGES).map(k => PAGES[k]()).join("");
+  $("#tabbar").innerHTML = TABS.map(t => `
+    <div class="tab ${t.key === "home" ? "active" : ""}" data-tab="${t.key}" onclick="tabGo('${t.key}')">
+      ${t.icon}<span>${t.label}</span>
+    </div>`).join("");
+  render("home");
+}
+
+init();
+</script>
+</body>
+</html>
