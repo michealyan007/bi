@@ -200,6 +200,13 @@ body{
   background-size:8px 5px;background-repeat:repeat;
 }
 
+/* 预测页图例与说明 */
+.fc-legend{display:flex;justify-content:center;align-items:center;gap:13px;flex-wrap:wrap;margin:-4px 0 4px;}
+.fc-legend span{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--text2);}
+.fc-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;}
+.fc-legend i.pred{height:0;border-top:3px dashed #1467D8;border-radius:0;background:none;}
+.fc-note{font-size:10px;color:var(--text3);text-align:center;margin-top:4px;}
+
 /* ================= Hero ================= */
 .hero{
   background:linear-gradient(135deg,#0B3F9E 0%,#1261D2 45%,#2E86F0 100%);
@@ -860,7 +867,81 @@ const D = {
       { name: "乌兹别克斯坦", value: 9.6, unit: "亿元", chg: 13.8 },
       { name: "塔吉克斯坦", value: 6.2, unit: "亿元", chg: 6.4 }
     ]
-  }
+  },
+
+  /* 八、趋势预测（split 之前的点为实际值，之后为预测值） */
+  forecast: [
+    {
+      title: "地区生产总值预测",
+      sub: "季度值（亿元）· 累计同比增速（%）",
+      vName: "季度值",
+      unit: "亿元",
+      labels: ["24Q1", "24Q2", "24Q3", "24Q4", "25Q1", "25Q2", "25Q3", "25Q4"],
+      split: 3,
+      value: [358.2, 404.4, 423.8, 434.1, 386.5, 434.7, 452.9, 463.5],
+      chg: [6.2, 6.5, 6.8, 7.0, 6.9, 6.8, 6.7, 6.6]
+    },
+    {
+      title: "规模以上工业增加值预测",
+      sub: "季度值（亿元）· 累计同比增速（%）",
+      vName: "季度值",
+      unit: "亿元",
+      labels: ["24Q1", "24Q2", "24Q3", "24Q4", "25Q1", "25Q2", "25Q3", "25Q4"],
+      split: 3,
+      value: [148.6, 162.4, 166.8, 172.5, 160.2, 175.6, 180.4, 186.2],
+      chg: [8.6, 8.9, 9.2, 9.0, 9.1, 9.3, 9.4, 9.2]
+    },
+    {
+      title: "固定资产投资预测",
+      sub: "季度值（亿元）· 累计同比增速（%）",
+      vName: "季度值",
+      unit: "亿元",
+      labels: ["24Q1", "24Q2", "24Q3", "24Q4", "25Q1", "25Q2", "25Q3", "25Q4"],
+      split: 3,
+      value: [96.4, 128.6, 152.4, 168.2, 102.6, 137.8, 164.2, 181.5],
+      chg: [6.8, 7.2, 7.5, 7.4, 7.6, 7.8, 7.9, 7.7]
+    },
+    {
+      title: "社会消费品零售总额预测",
+      sub: "季度值（亿元）· 累计同比增速（%）",
+      vName: "季度值",
+      unit: "亿元",
+      labels: ["24Q1", "24Q2", "24Q3", "24Q4", "25Q1", "25Q2", "25Q3", "25Q4"],
+      split: 3,
+      value: [88.2, 90.6, 89.8, 96.4, 92.6, 95.4, 94.6, 101.8],
+      chg: [4.6, 4.9, 5.1, 5.3, 5.2, 5.4, 5.5, 5.6]
+    },
+    {
+      title: "进口总额预测",
+      sub: "季度值（亿元）· 累计同比增速（%）",
+      vName: "季度值",
+      unit: "亿元",
+      labels: ["24Q1", "24Q2", "24Q3", "24Q4", "25Q1", "25Q2", "25Q3", "25Q4"],
+      split: 3,
+      value: [7.2, 8.4, 9.0, 9.6, 7.8, 9.0, 9.8, 10.4],
+      chg: [7.4, 7.8, 8.2, 8.5, 8.4, 8.7, 8.9, 9.0]
+    },
+    {
+      title: "出口总额预测",
+      sub: "季度值（亿元）· 累计同比增速（%）",
+      vName: "季度值",
+      unit: "亿元",
+      labels: ["24Q1", "24Q2", "24Q3", "24Q4", "25Q1", "25Q2", "25Q3", "25Q4"],
+      split: 3,
+      value: [21.4, 24.6, 25.7, 27.2, 23.8, 27.4, 28.8, 30.4],
+      chg: [11.6, 12.8, 13.9, 14.2, 13.8, 14.4, 14.8, 15.0]
+    },
+    {
+      title: "居民消费价格指数预测",
+      sub: "CPI（上年同期=100）· 累计涨幅（%）",
+      vName: "CPI",
+      unit: "点",
+      labels: ["24Q1", "24Q2", "24Q3", "24Q4", "25Q1", "25Q2", "25Q3", "25Q4"],
+      split: 3,
+      value: [100.8, 101.2, 101.4, 101.5, 101.6, 101.8, 102.0, 102.1],
+      chg: [0.8, 1.1, 1.4, 1.5, 1.6, 1.7, 1.9, 2.0]
+    }
+  ]
 };
 
 /* ============================================================
@@ -1633,56 +1714,93 @@ function pageTrade() {
 }
 
 /* ============================================================
- * 页面：分析
+ * 预测折线图：实线=实际值，虚线=预测值；双轴（左值 / 右增速）
+ * ============================================================ */
+function forecastChart({ labels, value, chg, split }) {
+  const w = 315, h = 182;
+  const padL = 34, padR = 36, padT = 16, padB = 26;
+  const iw = w - padL - padR, ih = h - padT - padB;
+  const n = labels.length;
+  const sx = i => padL + (iw * i) / (n - 1);
+
+  const scale = arr => {
+    const min = Math.min(...arr), max = Math.max(...arr);
+    const span = (max - min) || 1;
+    const lo = min - span * 0.3, hi = max + span * 0.3;
+    return { lo, hi, y: v => padT + ih * (1 - (v - lo) / (hi - lo)) };
+  };
+  const sv = scale(value), sc = scale(chg);
+  const fmtTick = v => (Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(1));
+
+  let grid = "", tl = "", tr = "";
+  for (let i = 0; i <= 2; i++) {
+    const y = padT + (ih * i) / 2;
+    const vv = sv.hi - ((sv.hi - sv.lo) * i) / 2;
+    const cc = sc.hi - ((sc.hi - sc.lo) * i) / 2;
+    grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#EEF1F6" stroke-width="1" stroke-dasharray="3 3"/>`;
+    tl += `<text x="${padL - 5}" y="${(y + 3.4).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#9AA5B6">${fmtTick(vv)}</text>`;
+    tr += `<text x="${w - padR + 5}" y="${(y + 3.4).toFixed(1)}" text-anchor="start" font-size="8.5" fill="#9AA5B6">${cc.toFixed(1)}%</text>`;
+  }
+
+  const sepX = (sx(split - 1) + sx(split)) / 2;
+
+  const seg = (arr, sy, from, to) =>
+    arr.slice(from, to + 1)
+      .map((v, k) => `${k === 0 ? "M" : "L"}${sx(from + k).toFixed(1)} ${sy(v).toFixed(1)}`)
+      .join(" ");
+
+  const vLineA = seg(value, sv.y, 0, split - 1);
+  const vLineF = seg(value, sv.y, split - 1, n - 1);
+  const vArea = `${vLineA} L${sx(split - 1).toFixed(1)} ${(padT + ih).toFixed(1)} L${padL} ${(padT + ih).toFixed(1)} Z`;
+  const cLineA = seg(chg, sc.y, 0, split - 1);
+  const cLineF = seg(chg, sc.y, split - 1, n - 1);
+
+  let dots = "";
+  value.forEach((v, i) => {
+    dots += `<circle cx="${sx(i).toFixed(1)}" cy="${sv.y(v).toFixed(1)}" r="3" fill="${i < split ? "#1467D8" : "#fff"}" stroke="#1467D8" stroke-width="1.8"/>`;
+  });
+  chg.forEach((v, i) => {
+    dots += `<circle cx="${sx(i).toFixed(1)}" cy="${sc.y(v).toFixed(1)}" r="2.6" fill="${i < split ? "#E08A2A" : "#fff"}" stroke="#E08A2A" stroke-width="1.6"/>`;
+  });
+
+  let xl = "";
+  labels.forEach((l, i) => {
+    xl += `<text x="${sx(i).toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="8.5" fill="${i < split ? "#9AA5B6" : "#1467D8"}">${l}</text>`;
+  });
+
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="xMidYMid meet">
+    <rect x="${sepX.toFixed(1)}" y="${padT}" width="${(w - padR - sepX).toFixed(1)}" height="${ih}" fill="rgba(20,103,216,.05)"/>
+    ${grid}${tl}${tr}
+    <line x1="${sepX.toFixed(1)}" y1="${padT}" x2="${sepX.toFixed(1)}" y2="${padT + ih}" stroke="#9CC0F5" stroke-width="1" stroke-dasharray="3 3"/>
+    <path d="${vArea}" fill="#1467D8" opacity=".07"/>
+    <path d="${vLineA}" fill="none" stroke="#1467D8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${vLineF}" fill="none" stroke="#1467D8" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+    <path d="${cLineA}" fill="none" stroke="#E08A2A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${cLineF}" fill="none" stroke="#E08A2A" stroke-width="1.9" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+    ${dots}${xl}
+  </svg>`;
+}
+
+/* ============================================================
+ * 页面：预测
  * ============================================================ */
 function pageAnalysis() {
-  const g = D.gdp;
+  const cards = D.forecast.map(f => `
+    <div class="card">
+      ${cardHead(f.title, f.sub)}
+      <div class="fc-legend">
+        <span><i style="background:#1467D8"></i>${f.vName}</span>
+        <span><i class="pred" style="border-color:#1467D8"></i>预测值</span>
+        <span><i style="background:#E08A2A"></i>累计同比增速</span>
+      </div>
+      ${forecastChart(f)}
+      <div class="fc-note">预测末值（${f.labels[f.labels.length - 1]}）：<b>${f.value[f.value.length - 1]}</b> ${f.unit} · 累计同比增速 <b>${f.chg[f.chg.length - 1].toFixed(1)}%</b> · 虚线为预测值</div>
+    </div>`).join("");
+
   return `<section class="page" id="page-analysis">
-    ${subHead("研判分析", "指标对比 · 地区排名", true)}
-    <div class="page-body" style="padding-top:14px">
-
-      <div class="card" style="background:linear-gradient(135deg,#0F52BE,#2E86F0);color:#fff">
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <div>
-            <div style="font-size:12px;opacity:.85">经济运行综合指数</div>
-            <div style="font-size:30px;font-weight:700;margin-top:6px" class="num">86.5</div>
-            <div style="font-size:11px;margin-top:6px;opacity:.9">较上期 <b>+2.1</b> · 处于<span style="background:rgba(255,255,255,.2);padding:1px 7px;border-radius:8px;margin-left:3px">良好区间</span></div>
-          </div>
-          <svg viewBox="0 0 120 60" width="118" height="58">
-            <defs><linearGradient id="gauge" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8FE3C0"/><stop offset="60%" stop-color="#FFD98A"/><stop offset="100%" stop-color="#FF9B85"/></linearGradient></defs>
-            <path d="M10 54a50 50 0 01100 0" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M10 54a50 50 0 01100 0" fill="none" stroke="url(#gauge)" stroke-width="9" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="24"/>
-            <circle cx="82" cy="18" r="4.5" fill="#fff"/>
-          </svg>
-        </div>
-      </div>
-
-      <div class="card">
-        ${cardHead("主要指标增速对比", "单位：%")}
-        ${[
-          { n: "进出口总额", v: 12.4 },
-          { n: "规模以上工业增加值", v: 9.2 },
-          { n: "农村居民人均可支配收入", v: 8.2 },
-          { n: "固定资产投资", v: 7.5 },
-          { n: "地区生产总值", v: 6.8 },
-          { n: "一般公共预算收入", v: 6.3 },
-          { n: "城镇居民人均可支配收入", v: 5.6 },
-          { n: "社会消费品零售总额", v: 5.1 }
-        ].map(it => `
-          <div class="ind-row">
-            <div class="ir-top">
-              <span class="ir-name">${it.n}</span>
-              <span class="ir-val num up">${it.v}%</span>
-            </div>
-            <div class="ir-bar"><i style="width:${(it.v / 12.4 * 100).toFixed(1)}%"></i></div>
-          </div>`).join("")}
-      </div>
-
-      <div class="card">
-        ${cardHead("各县市 GDP 排名", "单位：亿元")}
-        ${rankList(g.regions, "亿元")}
-      </div>
-
+    ${subHead("趋势预测", "季度走势 · 模型测算", true)}
+    <div class="page-body" style="padding-top:16px">
+      ${cards}
     </div>
   </section>`;
 }
@@ -2077,7 +2195,7 @@ const PAGES = {
 const TABS = [
   { key: "home", label: "总览", icon: '<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2"/><rect x="3" y="13" width="8" height="8" rx="2.2"/><rect x="13" y="13" width="8" height="8" rx="2.2"/></svg>' },
   { key: "topics", label: "专题", icon: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 4.6-9 4.6L3 7.6 12 3z"/><path d="M3 12.4l9 4.6 9-4.6"/><path d="M3 16.8l9 4.6 9-4.6"/></svg>' },
-  { key: "analysis", label: "分析", icon: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6"/><path d="M4 20h16"/><path d="M7 16l4-5 3.5 3L19 8"/></svg>' },
+  { key: "analysis", label: "预测", icon: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6"/><path d="M4 20h16"/><path d="M7 16l4-5 3.5 3L19 8"/><path d="M15.5 8H19v3.5"/></svg>' },
   { key: "mine", label: "我的", icon: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1-3.5 3.8-5.4 7.2-5.4s6.2 1.9 7.2 5.4"/></svg>' }
 ];
 
